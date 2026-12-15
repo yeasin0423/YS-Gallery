@@ -63,7 +63,7 @@ jobs:
             exit 1
           fi
           TAG="v${VERSION_NAME}"
-          TITLE="YS Gallery ${VERSION_NAME}"
+          TITLE="YS-Gallery ${VERSION_NAME}"
           COMMIT_SHA=$(git rev-parse --short HEAD)
           COMMIT_SUBJECT=$(git log -1 --pretty=%s)
           COMMIT_BODY=$(git log -1 --pretty=%b)

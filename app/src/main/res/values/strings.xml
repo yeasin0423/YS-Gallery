@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The app's own name, shown in Settings, the recents card and the About page. -->
-    <string name="app_name">YS Gallery</string>
+    <string name="app_name">YS-Gallery</string>
     <!-- Label under the launcher icon: the short, familiar name. -->
     <string name="launcher_name">Gallery</string>
     <!-- Shown in the system wallpaper picker for the video / GIF live wallpaper. -->

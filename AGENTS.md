@@ -4,7 +4,7 @@ Guidance for agents working in this repository.
 
 ## What this app is
 
-**Gallery** (`com.gallery.app`) is a private, offline Android photo/video gallery. It has **no internet
+**Gallery** (`com.ys.gallery`) is a private, offline Android photo/video gallery. It has **no internet
 permission**, no ads, no tracking and no account. Keep it that way: never add network permissions,
 analytics, crash reporting or telemetry.
 
@@ -23,10 +23,10 @@ full pipeline for it.
 ```
 .
 ├── app/
-│   ├── build.gradle.kts          # namespace/applicationId = com.gallery.app
+│   ├── build.gradle.kts          # namespace/applicationId = com.ys.gallery
 │   ├── src/main/
 │   │   ├── AndroidManifest.xml   # one launcher alias: .LauncherOneUi
-│   │   ├── java/com/gallery/app/
+│   │   ├── java/com/ys/gallery/
 │   │   │   ├── GalleryApplication.kt   # Application, graphics-quality tiers, Coil setup
 │   │   │   ├── MainActivity.kt         # app shell, navigation, theme
 │   │   │   ├── data/                   # MediaStore repository, thumbnails
@@ -162,7 +162,7 @@ There is no local JDK/Android SDK guarantee in every environment. Prefer CI as t
 - Read user-facing text from `strings` / `AppStrings`; do not hardcode UI strings in composables.
 - Keep the One UI look: AMOLED black background, compact top titles, floating frosted bars, grouped
   cards with coloured circle icons.
-- All Kotlin files live under `app/src/main/java/com/gallery/app/` and their `package` line must match
+- All Kotlin files live under `app/src/main/java/com/ys/gallery/` and their `package` line must match
   the directory.
 - Do not commit `keystore.properties`, signing keys, `local.properties` or build output.
 - Saving defaults to a copy; overwriting the original must stay behind an explicit confirmation.

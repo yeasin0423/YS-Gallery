@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/logo.png" alt="YS Gallery logo" width="128">
+  <img src="docs/assets/logo.png" alt="YS-Gallery logo" width="128">
 </p>
 
-<h1 align="center">YS Gallery</h1>
+<h1 align="center">YS-Gallery</h1>
 
 <p align="center">
   <strong>A fast, private gallery and photo editor for Android.</strong><br>
@@ -23,7 +23,7 @@
 
 ---
 
-YS Gallery is a personal fork of Prism Gallery, rebuilt
+YS-Gallery is a personal fork of Prism Gallery, rebuilt
 around a full photo editor and trimmed to one design language (Samsung One UI) and one language
 (English). It browses photos, videos and GIFs from internal storage and the SD card, and edits photos
 without ever leaving the device.
@@ -85,7 +85,7 @@ see is what gets saved.
 
 ## Privacy
 
-YS Gallery has no internet permission, so it cannot send anything anywhere. It only asks for access to
+YS-Gallery has no internet permission, so it cannot send anything anywhere. It only asks for access to
 your photos and videos. Albums, settings and edits are stored on the device.
 
 ## Download
@@ -127,7 +127,7 @@ builds that committed it in three parts were purged from the history so clones s
 ## Project layout
 
 ```text
-app/src/main/java/com/gallery/app/   app shell, gallery, editor, design system
+app/src/main/java/com/ys/gallery/   app shell, gallery, editor, design system
 app/src/main/res/                    strings, themes, launcher icons
 docs/                                README artwork
 fastlane/metadata/android/en-US/     store listing (English only)
@@ -145,5 +145,5 @@ Development rules for this fork live in [AGENTS.md](AGENTS.md).
 
 ## Disclaimer
 
-YS Gallery is an independent project and is not affiliated with, endorsed by or connected to Samsung.
+YS-Gallery is an independent project and is not affiliated with, endorsed by or connected to Samsung.
 The One UI name is only used to describe the visual style the design is inspired by.

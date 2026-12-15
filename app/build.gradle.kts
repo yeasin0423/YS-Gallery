@@ -15,15 +15,15 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.gallery.app"
+    namespace = "com.ys.gallery"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.gallery.app"
+        applicationId = "com.ys.gallery"
         minSdk = 29
         targetSdk = 34
-        versionCode = 164
-        versionName = "16.4"
+        versionCode = 165
+        versionName = "16.5"
         // True while this version is still in testing; set to false for the published release. The
         // About page shows it (and whether this is a debug build) next to the version.
         buildConfigField("boolean", "PRERELEASE", "false")
