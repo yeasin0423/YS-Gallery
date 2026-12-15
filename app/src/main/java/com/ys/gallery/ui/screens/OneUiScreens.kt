@@ -292,14 +292,14 @@ private fun AppearanceContent() {
             PaletteRow(
                 presets = presetsFor(currentLanguage, lightMode),
                 currentPaletteId = currentPalette.id,
+                onSelectMaterialYou = { ThemeState.selectMaterialYou(context) },
                 onSelectPreset = { preset -> ThemeState.selectPreset(context, preset) },
                 onOpenCustomEditor = { showCustomEditor = true }
             )
         }
     }
     Footer(
-        "${strings.paletteLabel(currentPalette, pickedWallpaperAccent(context) != null)}. " +
-            strings.accentFooterText
+        "${strings.paletteLabel(currentPalette)}. " + strings.accentFooterText
     )
 
     if (showCustomEditor) {
@@ -420,8 +420,7 @@ private fun InfoContent(appVersionName: String) {
         strings.appNameLabel to appName,
         strings.appVersion to appVersionName.ifBlank { strings.unknown },
         strings.design to ThemeState.designLanguage.displayName,
-        strings.colorPaletteLabel to
-            strings.paletteLabel(ThemeState.palette, pickedWallpaperAccent(context) != null),
+        strings.colorPaletteLabel to strings.paletteLabel(ThemeState.palette),
         strings.language to LanguageState.language.displayName
     )
     // Five quick taps on the version row reveal a little dedication.

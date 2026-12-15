@@ -73,87 +73,90 @@ fun <T> designTween(
     return tween(durationMillis = duration.coerceAtLeast(0))
 }
 
-/** A named set of the 8 core colors every screen is built from. */
+/**
+ * App-level view of one complete Material 3 [ColorScheme], plus the seed/id used to recognise the
+ * user's selection. The existing semantic property names stay as getters into the scheme so all
+ * One UI surfaces pick up the full Material You tonal palette.
+ */
 data class AppColorPalette(
     val id: String,
-    val background: Color,
-    val onBackground: Color,
-    val textMuted: Color,
-    val surface: Color,
-    val surfaceVariant: Color,
-    val accent: Color,
-    val cardBorder: Color,
-    val overlayScrim: Color
-)
+    val seed: Color,
+    val scheme: androidx.compose.material3.ColorScheme
+) {
+    val background: Color get() = scheme.background
+    val onBackground: Color get() = scheme.onBackground
+    val textMuted: Color get() = scheme.onSurfaceVariant
+    val surface: Color get() = scheme.surfaceContainerLow
+    val surfaceVariant: Color get() = scheme.surfaceContainerHigh
+    val accent: Color get() = scheme.primary
+    val cardBorder: Color get() = scheme.outlineVariant
+    val overlayScrim: Color get() = scheme.scrim
+
+    val primaryContainer: Color get() = scheme.primaryContainer
+    val onPrimaryContainer: Color get() = scheme.onPrimaryContainer
+    val secondary: Color get() = scheme.secondary
+    val secondaryContainer: Color get() = scheme.secondaryContainer
+    val onSecondaryContainer: Color get() = scheme.onSecondaryContainer
+    val tertiary: Color get() = scheme.tertiary
+    val tertiaryContainer: Color get() = scheme.tertiaryContainer
+    val onTertiaryContainer: Color get() = scheme.onTertiaryContainer
+    val surfaceContainerLowest: Color get() = scheme.surfaceContainerLowest
+    val surfaceContainerLow: Color get() = scheme.surfaceContainerLow
+    val surfaceContainer: Color get() = scheme.surfaceContainer
+    val surfaceContainerHigh: Color get() = scheme.surfaceContainerHigh
+    val surfaceContainerHighest: Color get() = scheme.surfaceContainerHighest
+    val surfaceBright: Color get() = scheme.surfaceBright
+    val surfaceDim: Color get() = scheme.surfaceDim
+    val inverseSurface: Color get() = scheme.inverseSurface
+    val inverseOnSurface: Color get() = scheme.inverseOnSurface
+    val outline: Color get() = scheme.outline
+    val outlineVariant: Color get() = scheme.outlineVariant
+    val error: Color get() = scheme.error
+    val onError: Color get() = scheme.onError
+    val errorContainer: Color get() = scheme.errorContainer
+    val onErrorContainer: Color get() = scheme.onErrorContainer
+}
 
 /** True for light palettes - drives status bar icons and glass tints. */
 val AppColorPalette.isLight: Boolean get() = background.luminance() > 0.5f
 
-/** Readable content color on top of a filled accent surface. */
-val AppColorPalette.onAccent: Color get() = if (accent.luminance() > 0.45f) Color(0xFF0B0B0B) else Color.White
+/** Readable content color on top of a filled primary surface. */
+val AppColorPalette.onAccent: Color get() = scheme.onPrimary
 
 /** Frosted surface tint: [darkBase] on dark palettes, white on light ones. */
 fun AppColorPalette.frost(darkBase: Color, alpha: Float): Color =
     if (isLight) Color.White.copy(alpha = alpha) else darkBase.copy(alpha = alpha)
 
-private fun contrastRatio(a: Color, b: Color): Float {
-    val la = a.luminance()
-    val lb = b.luminance()
-    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
-}
-
-/**
- * The palette with an accent that stays visible: accents are drawn as text and icons on the background
- * and on cards, so a custom accent too close to them (white on a light theme, black on AMOLED black) is
- * pulled towards [AppColorPalette.onBackground] until it reads again. Presets pass unchanged.
- */
-fun AppColorPalette.withReadableAccent(): AppColorPalette {
-    val minContrast = 2.4f
-    fun readable(c: Color) = contrastRatio(c, background) >= minContrast && contrastRatio(c, surface) >= minContrast * 0.8f
-    if (readable(accent)) return this
-    var t = 0.1f
-    while (t < 1f) {
-        val candidate = androidx.compose.ui.graphics.lerp(accent, onBackground, t)
-        if (readable(candidate)) return copy(accent = candidate)
-        t += 0.1f
-    }
-    return copy(accent = onBackground)
-}
-
-/** Destructive action color tuned for the palette's brightness. */
-val AppColorPalette.destructive: Color get() = if (isLight) Color(0xFFE5302E) else Color(0xFFFF6961)
+/** Material You's error role for destructive labels and icons. */
+val AppColorPalette.destructive: Color get() = scheme.error
 
 const val CUSTOM_PALETTE_ID = "custom"
 
-private fun AppColorPalette.variant(id: String, accent: Color) =
-    copy(id = id, accent = accent)
+private data class PresetSpec(val id: String, val seed: Color)
 
-// AMOLED black stays One UI's dark mode.
-private val OneUiDark = AppColorPalette(
-    id = "oneui_blue",
-    background = Color(0xFF000000), onBackground = Color(0xFFFAFAFA),
-    textMuted = Color(0xFF9A9A9A), surface = Color(0xFF171717),
-    surfaceVariant = Color(0xFF252525), accent = Color(0xFF3E91FF),
-    cardBorder = Color(0xFF2A2A2A), overlayScrim = Color(0x99000000)
+private val DarkPresetSpecs = listOf(
+    PresetSpec("oneui_blue", Color(0xFF3E91FF)),
+    PresetSpec("oneui_lavender", Color(0xFFA99BFF)),
+    PresetSpec("oneui_green", Color(0xFF3DD68C))
 )
-private val OneUiLight = AppColorPalette(
-    id = "oneui_light_blue",
-    background = Color(0xFFF6F6F6), onBackground = Color(0xFF111111),
-    textMuted = Color(0xFF7A7A7A), surface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFFEAEAEA), accent = Color(0xFF0A7CFF),
-    cardBorder = Color(0xFFE0E0E0), overlayScrim = Color(0x66000000)
+
+private val LightPresetSpecs = listOf(
+    PresetSpec("oneui_light_blue", Color(0xFF0A7CFF)),
+    PresetSpec("oneui_light_lavender", Color(0xFF6F5FD6)),
+    PresetSpec("oneui_light_green", Color(0xFF1E9E5A))
 )
+
+private val DarkPresets by lazy {
+    DarkPresetSpecs.map { generatedPalette(it.id, it.seed, light = false) }
+}
+
+private val LightPresets by lazy {
+    LightPresetSpecs.map { generatedPalette(it.id, it.seed, light = true) }
+}
 
 /** All palettes: three accents in dark mode and three in light mode; the first is the default. */
 fun presetsFor(language: DesignLanguage): List<AppColorPalette> = when (language) {
-    DesignLanguage.SAMSUNG_ONEUI -> listOf(
-        OneUiDark,
-        OneUiDark.variant("oneui_lavender", Color(0xFFA99BFF)),
-        OneUiDark.variant("oneui_green", Color(0xFF3DD68C)),
-        OneUiLight,
-        OneUiLight.variant("oneui_light_lavender", Color(0xFF6F5FD6)),
-        OneUiLight.variant("oneui_light_green", Color(0xFF1E9E5A))
-    )
+    DesignLanguage.SAMSUNG_ONEUI -> DarkPresets + LightPresets
 }
 
 /** The palettes of [language] in one brightness mode (light or dark). */

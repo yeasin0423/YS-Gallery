@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Storage
@@ -56,10 +58,9 @@ import com.ys.gallery.ui.theme.AppColorPalette
 import com.ys.gallery.ui.theme.CUSTOM_PALETTE_ID
 import com.ys.gallery.ui.theme.DesignLanguage
 import com.ys.gallery.ui.theme.LocalAppTheme
+import com.ys.gallery.ui.theme.MATERIAL_YOU_ID
 import com.ys.gallery.ui.theme.ThemeState
-import com.ys.gallery.ui.theme.WallpaperAccentMemory
 import com.ys.gallery.ui.theme.isLight
-import com.ys.gallery.ui.theme.presetsFor
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.flow.first
 
@@ -207,70 +208,161 @@ fun MenuScreen(
     }
 }
 
-/** Accent swatches for the active mode, plus a trailing "custom" swatch. */
+/** Material You wallpaper palette, fixed accent presets, and a trailing custom seed swatch. */
 @Composable
 internal fun PaletteRow(
     presets: List<AppColorPalette>,
     currentPaletteId: String,
+    onSelectMaterialYou: () -> Unit,
     onSelectPreset: (AppColorPalette) -> Unit,
     onOpenCustomEditor: () -> Unit
 ) {
-    val theme = LocalAppTheme.current
-    val palette = theme.palette
+    val palette = LocalAppTheme.current.palette
     val swatchShape = CircleShape
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        presets.forEach { preset ->
-            val isSelected = preset.id == currentPaletteId
-            // Each swatch shows the preset's own background with its accent inside.
-            Box(
-                modifier = Modifier
-                    .selectionPop(isSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
-                    .size(44.dp)
-                    .clip(swatchShape)
-                    .background(preset.background)
-                    .border(
-                        width = if (isSelected) 2.5.dp else 1.dp,
-                        color = if (isSelected) palette.accent else palette.onBackground.copy(alpha = 0.15f),
-                        shape = swatchShape
-                    )
-                    .clickable { onSelectPreset(preset) },
-                contentAlignment = Alignment.Center
-            ) {
+        MaterialYouSwatch(
+            selected = currentPaletteId == MATERIAL_YOU_ID,
+            onClick = onSelectMaterialYou
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            presets.forEach { preset ->
+                val isSelected = preset.id == currentPaletteId
+                // Each swatch shows the preset's own tonal background with its primary colour inside.
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(preset.accent)
-                )
+                        .selectionPop(isSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
+                        .size(44.dp)
+                        .clip(swatchShape)
+                        .background(preset.surfaceContainerLowest)
+                        .border(
+                            width = if (isSelected) 2.5.dp else 1.dp,
+                            color = if (isSelected) palette.accent else palette.outlineVariant,
+                            shape = swatchShape
+                        )
+                        .clickable { onSelectPreset(preset) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(preset.accent)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(preset.tertiary)
+                    )
+                }
             }
-        }
-        val context = LocalContext.current
-        // A wallpaper colour is stored as a custom accent too; then its swatch below is the selected one.
-        val isCustomSelected = currentPaletteId == CUSTOM_PALETTE_ID && pickedWallpaperAccent(context) == null
-        Box(
-            modifier = Modifier
-                .selectionPop(isCustomSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
-                .size(44.dp)
-                .clip(swatchShape)
-                .background(if (isCustomSelected) ThemeState.accent else palette.surface)
-                .border(
-                    width = if (isCustomSelected) 2.5.dp else 1.dp,
-                    color = if (isCustomSelected) palette.onBackground else palette.textMuted,
-                    shape = swatchShape
-                )
-                .clickable { onOpenCustomEditor() },
-            contentAlignment = Alignment.Center
-        ) {
-            if (!isCustomSelected) {
-                Icon(Icons.Rounded.Add, strings.customColor, tint = palette.textMuted, modifier = Modifier.size(20.dp))
+            val isCustomSelected = currentPaletteId == CUSTOM_PALETTE_ID
+            Box(
+                modifier = Modifier
+                    .selectionPop(isCustomSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
+                    .size(44.dp)
+                    .clip(swatchShape)
+                    .background(if (isCustomSelected) ThemeState.accent else palette.surfaceContainerHigh)
+                    .border(
+                        width = if (isCustomSelected) 2.5.dp else 1.dp,
+                        color = if (isCustomSelected) palette.onBackground else palette.outline,
+                        shape = swatchShape
+                    )
+                    .clickable { onOpenCustomEditor() },
+                contentAlignment = Alignment.Center
+            ) {
+                if (!isCustomSelected) {
+                    Icon(Icons.Rounded.Add, strings.customColor, tint = palette.textMuted, modifier = Modifier.size(20.dp))
+                }
             }
         }
     }
-    WallpaperAccentRow(currentPaletteId)
+}
+
+/**
+ * Full Material You wallpaper palette entry: a preview of the wallpaper's tonal colours with the
+ * selected state drawn in the primary container role.
+ */
+@Composable
+private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val palette = LocalAppTheme.current.palette
+    val lightMode = palette.isLight
+    val previewColors = remember(lightMode, ThemeState.wallpaperRevision) {
+        WallpaperAccents.read(context, lightMode).ifEmpty {
+            listOf(
+                palette.scheme.primary,
+                palette.scheme.secondary,
+                palette.scheme.tertiary,
+                palette.scheme.surfaceVariant
+            )
+        }
+    }
+    val shape = RoundedCornerShape(20.dp)
+    val container = if (selected) palette.primaryContainer else palette.surfaceContainerHigh
+    val content = if (selected) palette.onPrimaryContainer else palette.onBackground
+    val supporting = if (selected) palette.onPrimaryContainer.copy(alpha = 0.76f) else palette.textMuted
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(container)
+            .border(
+                width = if (selected) 1.5.dp else 0.dp,
+                color = if (selected) palette.scheme.primary else Color.Transparent,
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(palette.surfaceContainerLowest),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                previewColors.take(4).forEach { color ->
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                    )
+                }
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = strings.materialYou,
+                color = content,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = strings.materialYouDescription,
+                color = supporting,
+                fontSize = 12.sp,
+                lineHeight = 16.sp
+            )
+        }
+        if (selected) {
+            Icon(
+                Icons.Rounded.Check,
+                contentDescription = strings.materialYou,
+                tint = palette.scheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 }
 
@@ -298,68 +390,9 @@ internal fun CustomAccentDialog(
     }
 }
 
-/** Applies a custom accent on the active mode's base colors - light stays light. */
+/** Applies a manual custom accent seed, expanded into a full Material 3 tonal scheme. */
 internal fun applyCustomAccent(context: android.content.Context, lightMode: Boolean, accent: Color) {
-    val base = presetsFor(DesignLanguage.SAMSUNG_ONEUI, lightMode).first()
-    val custom = base.copy(id = CUSTOM_PALETTE_ID, accent = accent)
-    ThemeState.apply(custom, context = context)
-    WallpaperAccentMemory.forget(context)
-}
-
-/** The wallpaper colour the current custom accent was taken from, or null if it was picked by hand. */
-internal fun pickedWallpaperAccent(context: android.content.Context): Color? =
-    WallpaperAccentMemory.read(context)
-
-/** Takes one of the wallpaper's colours as the accent (stored as a custom accent, remembered as from the wallpaper). */
-internal fun applyWallpaperAccent(context: android.content.Context, lightMode: Boolean, color: Color) {
-    applyCustomAccent(context, lightMode, color)
-    WallpaperAccentMemory.remember(context, color)
-}
-
-/**
- * The colours Android took from the home-screen wallpaper, as accent swatches (as in Prism Camera).
- * Left out entirely when the phone reports none.
- */
-@Composable
-private fun WallpaperAccentRow(currentPaletteId: String) {
-    val context = LocalContext.current
-    val palette = LocalAppTheme.current.palette
-    val lightMode = palette.isLight
-    val colors = remember(lightMode, ThemeState.wallpaperRevision) { WallpaperAccents.read(context, lightMode) }
-    if (colors.isEmpty()) return
-    val picked = if (currentPaletteId == CUSTOM_PALETTE_ID) pickedWallpaperAccent(context) else null
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(strings.fromWallpaper, color = palette.textMuted, fontSize = 14.sp)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            colors.forEach { color ->
-                val isSelected = picked == color
-                Box(
-                    modifier = Modifier
-                        .selectionPop(isSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(palette.background)
-                        .border(
-                            width = if (isSelected) 2.5.dp else 1.dp,
-                            color = if (isSelected) palette.accent else palette.onBackground.copy(alpha = 0.15f),
-                            shape = CircleShape
-                        )
-                        .clickable { applyWallpaperAccent(context, lightMode, color) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(22.dp)
-                            .clip(CircleShape)
-                            .background(color)
-                    )
-                }
-            }
-        }
-    }
+    ThemeState.selectCustom(context, accent)
 }
 
 internal fun graphicsQualityLabel(tier: PerformanceProfile): String = when (tier) {

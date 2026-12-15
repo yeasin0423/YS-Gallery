@@ -3,6 +3,7 @@ package com.ys.gallery.ui.i18n
 import com.ys.gallery.PerformanceProfile
 import com.ys.gallery.ui.theme.AppColorPalette
 import com.ys.gallery.ui.theme.CUSTOM_PALETTE_ID
+import com.ys.gallery.ui.theme.MATERIAL_YOU_ID
 import com.ys.gallery.ui.viewmodel.MediaFilter
 import java.util.Locale
 
@@ -355,6 +356,8 @@ interface AppStrings {
     val storageCalculating: String
     val appearanceModeHeader: String
     val accentColorHeader: String
+    val materialYou: String
+    val materialYouDescription: String
     val fromWallpaper: String
     val accentFooterText: String
     val appNameLabel: String
@@ -736,9 +739,11 @@ object EnglishStrings : AppStrings {
     override fun reviewMediaMessage(size: String) = "Photos and videos use $size. Review them in the library and delete the ones you no longer need."
     override val storageCalculating = "Calculating…"
     override val appearanceModeHeader = "Appearance"
-    override val accentColorHeader = "Accent Color"
+    override val accentColorHeader = "Color Palette"
+    override val materialYou = "Material You"
+    override val materialYouDescription = "Colours follow your wallpaper automatically."
     override val fromWallpaper = "From wallpaper"
-    override val accentFooterText = "The accent color is used for icons, selections and highlighted text."
+    override val accentFooterText = "Material You uses your wallpaper's full tonal colours. Presets and custom colours generate a complete palette from their seed."
     override val appNameLabel = "Name"
     override val colorPaletteLabel = "Color Palette"
     override val storageAvailable = "Available"
@@ -795,6 +800,7 @@ object EnglishStrings : AppStrings {
         PerformanceProfile.ULTRA -> "The full effect palette: glass, moving waves, the longest animations, the highest image quality and the largest caches."
     }
     override fun paletteLabel(palette: AppColorPalette, fromWallpaper: Boolean) = when {
+        palette.id == MATERIAL_YOU_ID -> "Material You"
         palette.id == CUSTOM_PALETTE_ID && fromWallpaper -> "Wallpaper accent"
         palette.id == CUSTOM_PALETTE_ID -> "Custom palette"
         else -> when (palette.id) {

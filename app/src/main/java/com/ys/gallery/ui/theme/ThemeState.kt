@@ -23,7 +23,7 @@ private const val KEY_CUSTOM_CARD_BORDER = "custom_cardBorder"
 private const val KEY_CUSTOM_OVERLAY_SCRIM = "custom_overlayScrim"
 private const val KEY_BRIGHTNESS_MODE = "brightness_mode"
 
-/** The palette the app shipped with before the wallpaper accent became the default. */
+/** The palette the app shipped with before wallpaper accents became the default. */
 private const val STOCK_DARK_PALETTE_ID = "oneui_blue"
 
 /** How the app picks light or dark: Automatic follows the phone, Light and Dark pin it. */
@@ -41,10 +41,9 @@ val LocalAppTheme = compositionLocalOf {
 }
 
 /**
- * Live-swappable app-wide color/shape state. Colors are exposed as plain (non-@Composable)
- * State-backed top-level properties in [Color.kt] under their original names (AmoledBlack,
- * PureWhite, ...) so every existing call site across the app keeps compiling unchanged while
- * still recomposing automatically whenever the user switches palette.
+ * Live-swappable app-wide color/shape state. Colours are exposed through [AppColorPalette], which
+ * wraps a complete Material 3 [androidx.compose.material3.ColorScheme]; the plain top-level
+ * properties in [Color.kt] stay as aliases so existing call sites recompose automatically.
  */
 object ThemeState {
     private val defaultPalette = presetsFor(DesignLanguage.SAMSUNG_ONEUI).first()
@@ -70,7 +69,7 @@ object ThemeState {
     var palette by mutableStateOf(defaultPalette)
         private set
 
-    /** Bumped whenever the wallpaper is re-read, so wallpaper swatches recompose on live changes. */
+    /** Bumped whenever the wallpaper is re-read, so wallpaper-based UI recomposes on live changes. */
     var wallpaperRevision by mutableStateOf(0)
         private set
 
@@ -79,6 +78,9 @@ object ThemeState {
         private set
     var shapes by mutableStateOf(shapeTokensFor(DesignLanguage.SAMSUNG_ONEUI))
         private set
+
+    /** True while the full wallpaper-derived Material You palette is active. */
+    val isMaterialYou: Boolean get() = palette.id == MATERIAL_YOU_ID
 
     fun currentTheme(): AppTheme = AppTheme(designLanguage, palette, shapes)
 
@@ -99,64 +101,46 @@ object ThemeState {
         val savedIsLight = when {
             seenBrightnessChoice -> preferredLight(context)
             savedPaletteId == null -> preferredLight(context)
+            savedPaletteId == MATERIAL_YOU_ID -> preferredLight(context)
             savedPaletteId == CUSTOM_PALETTE_ID ->
                 Color(prefs.getInt(KEY_CUSTOM_BG, Color.Black.toArgb())).luminance() > 0.5f
             else -> presetsFor(language).find { it.id == savedPaletteId }?.isLight ?: false
         }
 
-        val takeWallpaperAccent = savedPaletteId == null ||
+        // Fresh installs, the legacy default and old "wallpaper accent" picks become the full
+        // Material You wallpaper scheme.
+        val legacyWallpaperAccent = savedPaletteId == null ||
+            (savedPaletteId == CUSTOM_PALETTE_ID && WallpaperAccentMemory.read(context) != null) ||
             (!seenBrightnessChoice && savedPaletteId == STOCK_DARK_PALETTE_ID)
-        if (takeWallpaperAccent) {
-            // A fresh install starts on the phone's own wallpaper colour, not a fixed blue.
-            val base = presetsFor(language, savedIsLight).first()
-            val wallpaper = WallpaperAccents.read(context, savedIsLight).firstOrNull()
+        if (savedPaletteId == MATERIAL_YOU_ID || legacyWallpaperAccent) {
             if (!seenBrightnessChoice) {
                 brightnessMode =
                     if (savedPaletteId == null) BrightnessMode.SYSTEM else BrightnessMode.DARK
             }
-            if (wallpaper == null) {
-                apply(base, persist = false, context = context)
-            } else {
-                WallpaperAccentMemory.remember(context, wallpaper)
-                apply(
-                    base.copy(id = CUSTOM_PALETTE_ID, accent = wallpaper),
-                    persist = true,
-                    context = context
-                )
-                // Only now is the migration done; without a wallpaper colour the next launch tries
-                // again instead of locking the stock blue in for good.
-                prefs.edit().putString(KEY_BRIGHTNESS_MODE, brightnessMode.name).apply()
-            }
+            val resolved = materialYouPalette(context, savedIsLight)
+            apply(resolved, persist = false)
+            if (savedPaletteId == CUSTOM_PALETTE_ID) WallpaperAccentMemory.forget(context)
+            prefs.edit()
+                .putString(KEY_PALETTE_ID, MATERIAL_YOU_ID)
+                .putString(KEY_BRIGHTNESS_MODE, brightnessMode.name)
+                .apply()
             return
         }
 
         val resolved = if (savedPaletteId == CUSTOM_PALETTE_ID) {
-            val fallback = presetsFor(language, savedIsLight).first()
-            AppColorPalette(
-                id = CUSTOM_PALETTE_ID,
-                background = Color(prefs.getInt(KEY_CUSTOM_BG, fallback.background.toArgb())),
-                onBackground = Color(prefs.getInt(KEY_CUSTOM_ON_BG, fallback.onBackground.toArgb())),
-                textMuted = Color(prefs.getInt(KEY_CUSTOM_TEXT_MUTED, fallback.textMuted.toArgb())),
-                surface = Color(prefs.getInt(KEY_CUSTOM_SURFACE, fallback.surface.toArgb())),
-                surfaceVariant = Color(prefs.getInt(KEY_CUSTOM_SURFACE_VARIANT, fallback.surfaceVariant.toArgb())),
-                accent = Color(prefs.getInt(KEY_CUSTOM_ACCENT, fallback.accent.toArgb())),
-                cardBorder = Color(prefs.getInt(KEY_CUSTOM_CARD_BORDER, fallback.cardBorder.toArgb())),
-                overlayScrim = Color(prefs.getInt(KEY_CUSTOM_OVERLAY_SCRIM, fallback.overlayScrim.toArgb()))
-            )
+            val fallbackSeed = presetsFor(language, savedIsLight).first().seed
+            val seed = Color(prefs.getInt(KEY_CUSTOM_ACCENT, fallbackSeed.toArgb()))
+            customPalette(seed, savedIsLight)
         } else {
             presetsFor(language).find { it.id == savedPaletteId } ?: presetsFor(language, savedIsLight).first()
         }
-        apply(resolved, persist = false, context = context)
+        apply(resolved, persist = false)
         if (!seenBrightnessChoice) {
             brightnessMode = if (savedIsLight) BrightnessMode.LIGHT else BrightnessMode.DARK
             prefs.edit().putString(KEY_BRIGHTNESS_MODE, brightnessMode.name).apply()
         }
-        // The saved palette is only the last snapshot; in automatic mode follow the phone now (and
-        // whenever the phone switches, through [syncWithSystem]).
+        // The saved palette is only the last snapshot; in automatic mode follow the phone now.
         syncWithSystem(context)
-        // If the saved accent came from the wallpaper, catch up with wallpapers changed while the
-        // app was not running.
-        refreshWallpaperAccent(context)
     }
 
     /** The user picked Automatic, Light or Dark on the Appearance page. */
@@ -165,8 +149,15 @@ object ThemeState {
         context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE).edit()
             .putString(KEY_BRIGHTNESS_MODE, mode.name)
             .apply()
-        applyBrightness(preferredLight(context))
+        applyBrightness(context, preferredLight(context))
         persistToPrefs(context, palette)
+    }
+
+    /** The user picked the wallpaper-derived Material You palette. */
+    fun selectMaterialYou(context: Context) {
+        WallpaperAccentMemory.forget(context)
+        val resolved = materialYouPalette(context, palette.isLight)
+        apply(resolved, persist = true, context = context)
     }
 
     /** The user picked one of the fixed accent presets, so stop following the wallpaper. */
@@ -175,31 +166,30 @@ object ThemeState {
         apply(preset, persist = true, context = context)
     }
 
+    /** The user picked a manual custom accent seed. */
+    fun selectCustom(context: Context, accent: Color) {
+        WallpaperAccentMemory.forget(context)
+        apply(customPalette(accent, palette.isLight), persist = true, context = context)
+    }
+
     /**
-     * When the current accent is the wallpaper-derived one, updates it from the live wallpaper.
-     * Called when the wallpaper changes and whenever the app starts or returns to the foreground.
-     * Manual preset/custom accents are left untouched because they are not remembered as wallpaper ones.
+     * Re-reads the wallpaper-derived palette when Material You is active. Called when the wallpaper
+     * changes and whenever the app starts or returns to the foreground. Manual presets and custom
+     * accents are left untouched.
      */
     fun refreshWallpaperAccent(context: Context) {
         wallpaperRevision++
-        val remembered = WallpaperAccentMemory.read(context) ?: return
-        if (palette.id != CUSTOM_PALETTE_ID) return
-        val light = palette.isLight
-        val wallpaper = WallpaperAccents.read(context, light).firstOrNull() ?: return
-        if (wallpaper.toArgb() == remembered.toArgb()) return
-        val base = presetsFor(designLanguage, light).first()
-        WallpaperAccentMemory.remember(context, wallpaper)
-        apply(
-            base.copy(id = CUSTOM_PALETTE_ID, accent = wallpaper),
-            persist = true,
-            context = context
-        )
+        if (palette.id != MATERIAL_YOU_ID) return
+        val next = materialYouPalette(context, palette.isLight)
+        if (!next.scheme.hasSameCoreRoles(palette.scheme)) {
+            apply(next, persist = false)
+        }
     }
 
     /** Re-applies the phone's brightness when Automatic is on; called on a configuration change. */
     fun syncWithSystem(context: Context) {
         if (brightnessMode != BrightnessMode.SYSTEM) return
-        applyBrightness(preferredLight(context))
+        applyBrightness(context, preferredLight(context))
     }
 
     /** Whether the palette should be light right now, given [brightnessMode]. */
@@ -211,34 +201,35 @@ object ThemeState {
                 Configuration.UI_MODE_NIGHT_YES
     }
 
-    /** Switches light/dark in place, keeping the accent and the preset slot. */
-    private fun applyBrightness(light: Boolean) {
+    /** Switches light/dark in place, keeping the Material You mode, custom seed or preset slot. */
+    private fun applyBrightness(context: Context, light: Boolean) {
         val current = palette
         if (current.isLight == light) return
-        val target = presetsFor(designLanguage, light)
-        val next = if (current.id == CUSTOM_PALETTE_ID) {
-            target.first().copy(id = CUSTOM_PALETTE_ID, accent = current.accent)
-        } else {
-            val slot = presetsFor(designLanguage, current.isLight).indexOfFirst { it.id == current.id }
-            target.getOrElse(slot) { target.first() }
+        val next = when (current.id) {
+            MATERIAL_YOU_ID -> materialYouPalette(context, light)
+            CUSTOM_PALETTE_ID -> customPalette(current.seed, light)
+            else -> {
+                val target = presetsFor(designLanguage, light)
+                val slot = presetsFor(designLanguage, current.isLight).indexOfFirst { it.id == current.id }
+                target.getOrElse(slot) { target.first() }
+            }
         }
         apply(next, persist = false)
     }
 
     /** Switches the live theme immediately and (by default) persists the choice. */
     fun apply(newPalette: AppColorPalette, persist: Boolean = true, context: Context? = null) {
-        // The user's pick is persisted as chosen; on screen the accent is kept readable.
-        val live = newPalette.withReadableAccent()
-        palette = live
+        palette = newPalette
         shapes = shapeTokensFor(designLanguage)
-        background = live.background
-        onBackground = live.onBackground
-        textMuted = live.textMuted
-        surface = live.surface
-        surfaceVariant = live.surfaceVariant
-        accent = live.accent
-        cardBorder = live.cardBorder
-        overlayScrim = live.overlayScrim
+        val scheme = newPalette.scheme
+        background = scheme.background
+        onBackground = scheme.onBackground
+        textMuted = scheme.onSurfaceVariant
+        surface = scheme.surfaceContainerLow
+        surfaceVariant = scheme.surfaceContainerHigh
+        accent = scheme.primary
+        cardBorder = scheme.outlineVariant
+        overlayScrim = scheme.scrim
 
         if (persist && context != null) {
             persistToPrefs(context, newPalette)
@@ -249,14 +240,7 @@ object ThemeState {
         context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
             putString(KEY_PALETTE_ID, palette.id)
             if (palette.id == CUSTOM_PALETTE_ID) {
-                putInt(KEY_CUSTOM_BG, palette.background.toArgb())
-                putInt(KEY_CUSTOM_ON_BG, palette.onBackground.toArgb())
-                putInt(KEY_CUSTOM_TEXT_MUTED, palette.textMuted.toArgb())
-                putInt(KEY_CUSTOM_SURFACE, palette.surface.toArgb())
-                putInt(KEY_CUSTOM_SURFACE_VARIANT, palette.surfaceVariant.toArgb())
-                putInt(KEY_CUSTOM_ACCENT, palette.accent.toArgb())
-                putInt(KEY_CUSTOM_CARD_BORDER, palette.cardBorder.toArgb())
-                putInt(KEY_CUSTOM_OVERLAY_SCRIM, palette.overlayScrim.toArgb())
+                putInt(KEY_CUSTOM_ACCENT, palette.seed.toArgb())
             }
         }.apply()
     }

@@ -5,23 +5,22 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
+import androidx.core.view.WindowCompat
 
 private const val REFERENCE_SMALLEST_WIDTH_DP = 420f
 
@@ -30,7 +29,7 @@ fun GalleryTheme(
     content: @Composable () -> Unit
 ) {
     val targetTheme = ThemeState.currentTheme()
-    val target = targetTheme.palette
+    val targetPalette = targetTheme.palette
 
     // Automatic brightness follows the phone. The activity is recreated when the system theme
     // changes (uiMode is not in configChanges), so re-checking here is enough to keep up.
@@ -38,58 +37,11 @@ fun GalleryTheme(
     val nightMode = LocalConfiguration.current.uiMode and Configuration.UI_MODE_NIGHT_MASK
     LaunchedEffect(nightMode) { ThemeState.syncWithSystem(context) }
 
-    // Palette changes (accent, light/dark) cross-fade instead of cutting over.
-    val colorSpec = tween<Color>(durationMillis = 450)
-    val background by animateColorAsState(target.background, colorSpec, label = "palette_background")
-    val onBackground by animateColorAsState(target.onBackground, colorSpec, label = "palette_on_background")
-    val textMuted by animateColorAsState(target.textMuted, colorSpec, label = "palette_text_muted")
-    val surface by animateColorAsState(target.surface, colorSpec, label = "palette_surface")
-    val surfaceVariant by animateColorAsState(target.surfaceVariant, colorSpec, label = "palette_surface_variant")
-    val accent by animateColorAsState(target.accent, colorSpec, label = "palette_accent")
-    val cardBorder by animateColorAsState(target.cardBorder, colorSpec, label = "palette_card_border")
-    val overlayScrim by animateColorAsState(target.overlayScrim, colorSpec, label = "palette_scrim")
-    val palette = target.copy(
-        background = background,
-        onBackground = onBackground,
-        textMuted = textMuted,
-        surface = surface,
-        surfaceVariant = surfaceVariant,
-        accent = accent,
-        cardBorder = cardBorder,
-        overlayScrim = overlayScrim
-    )
+    // Palette changes (Material You roles, accent, light/dark) cross-fade instead of cutting over.
+    val scheme = animateColorScheme(targetPalette.scheme)
+    val palette = targetPalette.copy(scheme = scheme)
     val theme = targetTheme.copy(palette = palette)
-    val light = palette.isLight
-
-    val colorScheme = if (light) {
-        lightColorScheme(
-            primary = palette.accent,
-            onPrimary = palette.onAccent,
-            secondary = palette.surfaceVariant,
-            onSecondary = palette.onBackground,
-            tertiary = palette.accent,
-            background = palette.background,
-            onBackground = palette.onBackground,
-            surface = palette.surface,
-            onSurface = palette.onBackground,
-            surfaceVariant = palette.surfaceVariant,
-            onSurfaceVariant = palette.textMuted
-        )
-    } else {
-        darkColorScheme(
-            primary = palette.accent,
-            onPrimary = palette.onAccent,
-            secondary = palette.surfaceVariant,
-            onSecondary = palette.onBackground,
-            tertiary = palette.accent,
-            background = palette.background,
-            onBackground = palette.onBackground,
-            surface = palette.background,
-            onSurface = palette.onBackground,
-            surfaceVariant = palette.surfaceVariant,
-            onSurfaceVariant = palette.textMuted
-        )
-    }
+    val light = targetPalette.isLight
 
     // UI size follows the physical screen: layouts are tuned for a ~420dp wide phone, so narrower or
     // denser screens (e.g. the Galaxy A15 at 384dp) scale everything down proportionally instead of
@@ -121,7 +73,7 @@ fun GalleryTheme(
 
     CompositionLocalProvider(LocalAppTheme provides theme, LocalDensity provides scaledDensity) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = scheme,
             typography = Typography
         ) {
             // Every clickable without an explicit indication gets the One UI press feedback.
@@ -131,4 +83,84 @@ fun GalleryTheme(
             )
         }
     }
+}
+
+@Composable
+private fun animateColorScheme(target: ColorScheme): ColorScheme {
+    val spec = tween<Color>(durationMillis = 450)
+    val primary by animateColorAsState(target.primary, spec, label = "palette_primary")
+    val onPrimary by animateColorAsState(target.onPrimary, spec, label = "palette_on_primary")
+    val primaryContainer by animateColorAsState(target.primaryContainer, spec, label = "palette_primary_container")
+    val onPrimaryContainer by animateColorAsState(target.onPrimaryContainer, spec, label = "palette_on_primary_container")
+    val inversePrimary by animateColorAsState(target.inversePrimary, spec, label = "palette_inverse_primary")
+    val secondary by animateColorAsState(target.secondary, spec, label = "palette_secondary")
+    val onSecondary by animateColorAsState(target.onSecondary, spec, label = "palette_on_secondary")
+    val secondaryContainer by animateColorAsState(target.secondaryContainer, spec, label = "palette_secondary_container")
+    val onSecondaryContainer by animateColorAsState(target.onSecondaryContainer, spec, label = "palette_on_secondary_container")
+    val tertiary by animateColorAsState(target.tertiary, spec, label = "palette_tertiary")
+    val onTertiary by animateColorAsState(target.onTertiary, spec, label = "palette_on_tertiary")
+    val tertiaryContainer by animateColorAsState(target.tertiaryContainer, spec, label = "palette_tertiary_container")
+    val onTertiaryContainer by animateColorAsState(target.onTertiaryContainer, spec, label = "palette_on_tertiary_container")
+    val background by animateColorAsState(target.background, spec, label = "palette_background")
+    val onBackground by animateColorAsState(target.onBackground, spec, label = "palette_on_background")
+    val surface by animateColorAsState(target.surface, spec, label = "palette_surface")
+    val onSurface by animateColorAsState(target.onSurface, spec, label = "palette_on_surface")
+    val surfaceVariant by animateColorAsState(target.surfaceVariant, spec, label = "palette_surface_variant")
+    val onSurfaceVariant by animateColorAsState(target.onSurfaceVariant, spec, label = "palette_on_surface_variant")
+    val surfaceTint by animateColorAsState(target.surfaceTint, spec, label = "palette_surface_tint")
+    val inverseSurface by animateColorAsState(target.inverseSurface, spec, label = "palette_inverse_surface")
+    val inverseOnSurface by animateColorAsState(target.inverseOnSurface, spec, label = "palette_inverse_on_surface")
+    val error by animateColorAsState(target.error, spec, label = "palette_error")
+    val onError by animateColorAsState(target.onError, spec, label = "palette_on_error")
+    val errorContainer by animateColorAsState(target.errorContainer, spec, label = "palette_error_container")
+    val onErrorContainer by animateColorAsState(target.onErrorContainer, spec, label = "palette_on_error_container")
+    val outline by animateColorAsState(target.outline, spec, label = "palette_outline")
+    val outlineVariant by animateColorAsState(target.outlineVariant, spec, label = "palette_outline_variant")
+    val scrim by animateColorAsState(target.scrim, spec, label = "palette_scrim")
+    val surfaceBright by animateColorAsState(target.surfaceBright, spec, label = "palette_surface_bright")
+    val surfaceDim by animateColorAsState(target.surfaceDim, spec, label = "palette_surface_dim")
+    val surfaceContainerLowest by animateColorAsState(target.surfaceContainerLowest, spec, label = "palette_surface_container_lowest")
+    val surfaceContainerLow by animateColorAsState(target.surfaceContainerLow, spec, label = "palette_surface_container_low")
+    val surfaceContainer by animateColorAsState(target.surfaceContainer, spec, label = "palette_surface_container")
+    val surfaceContainerHigh by animateColorAsState(target.surfaceContainerHigh, spec, label = "palette_surface_container_high")
+    val surfaceContainerHighest by animateColorAsState(target.surfaceContainerHighest, spec, label = "palette_surface_container_highest")
+
+    return target.copy(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        inversePrimary = inversePrimary,
+        secondary = secondary,
+        onSecondary = onSecondary,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        tertiary = tertiary,
+        onTertiary = onTertiary,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        background = background,
+        onBackground = onBackground,
+        surface = surface,
+        onSurface = onSurface,
+        surfaceVariant = surfaceVariant,
+        onSurfaceVariant = onSurfaceVariant,
+        surfaceTint = surfaceTint,
+        inverseSurface = inverseSurface,
+        inverseOnSurface = inverseOnSurface,
+        error = error,
+        onError = onError,
+        errorContainer = errorContainer,
+        onErrorContainer = onErrorContainer,
+        outline = outline,
+        outlineVariant = outlineVariant,
+        scrim = scrim,
+        surfaceBright = surfaceBright,
+        surfaceDim = surfaceDim,
+        surfaceContainerLowest = surfaceContainerLowest,
+        surfaceContainerLow = surfaceContainerLow,
+        surfaceContainer = surfaceContainer,
+        surfaceContainerHigh = surfaceContainerHigh,
+        surfaceContainerHighest = surfaceContainerHighest
+    )
 }
