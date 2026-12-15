@@ -33,7 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,9 +51,11 @@ import com.ys.gallery.ui.components.detectDragSelect
 import com.ys.gallery.ui.design.BottomEdgeFade
 import com.ys.gallery.ui.design.DialogButton
 import com.ys.gallery.ui.design.DialogButtonStyle
+import com.ys.gallery.ui.design.LocalMediaOpenOrigin
 import com.ys.gallery.ui.design.ThemedDialog
 import com.ys.gallery.ui.design.ThemedEmptyState
 import com.ys.gallery.ui.design.ThemedTopBar
+import com.ys.gallery.ui.design.revealOriginTile
 import com.ys.gallery.ui.theme.LocalAppTheme
 import com.ys.gallery.ui.theme.destructive
 import dev.chrisbanes.haze.HazeState
@@ -70,6 +76,8 @@ fun TrashScreen(
     onEmptyTrash: () -> Unit,
     onRestoreItems: (List<MediaItem>) -> Unit,
     onDeleteItems: (List<MediaItem>) -> Unit,
+    selectedDetailIndex: Int? = null,
+    gridCoveredByViewer: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var showEmptyConfirmDialog by remember { mutableStateOf(false) }
@@ -91,6 +99,26 @@ fun TrashScreen(
     val haptic = LocalHapticFeedback.current
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val density = LocalDensity.current
+    var gridBoundsInRoot by remember { mutableStateOf<Rect?>(null) }
+    val openOrigin = LocalMediaOpenOrigin.current
+    val originTopInsetPx = with(density) { (statusBarTop + 64.dp).toPx() }
+    val originBottomInsetPx = with(density) { (navigationBottom + 24.dp).toPx() }
+    LaunchedEffect(selectedDetailIndex, gridCoveredByViewer, gridBoundsInRoot) {
+        val detailIndex = selectedDetailIndex
+        if (detailIndex != null && gridCoveredByViewer && detailIndex in trashedItems.indices) {
+            val item = trashedItems[detailIndex]
+            // Index 0 is the info text above the media tiles.
+            gridState.revealOriginTile(
+                origin = openOrigin,
+                zoomKey = item.zoomKey,
+                itemIndex = 1 + detailIndex,
+                viewportBounds = gridBoundsInRoot,
+                topInsetPx = originTopInsetPx,
+                bottomInsetPx = originBottomInsetPx
+            )
+        }
+    }
 
     // Same trailing-click guard as the album grids: the long-press gesture selects the tile and then
     // the tile's own tap detector also reports a completed click, which would toggle it back off.
@@ -128,6 +156,7 @@ fun TrashScreen(
                     state = gridState,
                     modifier = Modifier
                         .fillMaxSize()
+                        .onGloballyPositioned { gridBoundsInRoot = it.boundsInRoot() }
                         .detectDragSelect(
                             items = trashedItems,
                             gridState = gridState,

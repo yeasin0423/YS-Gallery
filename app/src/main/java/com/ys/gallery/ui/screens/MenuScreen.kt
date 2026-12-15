@@ -325,7 +325,7 @@ private fun WallpaperAccentRow(currentPaletteId: String) {
     val context = LocalContext.current
     val palette = LocalAppTheme.current.palette
     val lightMode = palette.isLight
-    val colors = remember(lightMode) { WallpaperAccents.read(context, lightMode) }
+    val colors = remember(lightMode, ThemeState.wallpaperRevision) { WallpaperAccents.read(context, lightMode) }
     if (colors.isEmpty()) return
     val picked = if (currentPaletteId == CUSTOM_PALETTE_ID) pickedWallpaperAccent(context) else null
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

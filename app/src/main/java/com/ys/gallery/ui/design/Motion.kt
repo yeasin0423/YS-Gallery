@@ -9,8 +9,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Indication
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.CornerRadius
@@ -263,6 +266,43 @@ val LocalMediaOpenOrigin = staticCompositionLocalOf { MediaOpenOrigin() }
 fun ProvideMediaOpenOrigin(content: @Composable () -> Unit) {
     val origin = remember { MediaOpenOrigin() }
     CompositionLocalProvider(LocalMediaOpenOrigin provides origin, content = content)
+}
+
+/**
+ * While the viewer covers a grid, keeps the grid's scroll position on the media page being viewed
+ * and makes sure that page's tile is actually inside [viewportBounds]. A tile that was only
+ * prefetched just outside the viewport still reports bounds, so checking for non-null bounds is not
+ * enough: the close animation would otherwise start from the screen edge instead of a visible tile.
+ * Brings the tile into view when it is missing or clipped by the top/bottom bars, then centers it.
+ */
+suspend fun LazyGridState.revealOriginTile(
+    origin: MediaOpenOrigin,
+    zoomKey: Any,
+    itemIndex: Int,
+    viewportBounds: Rect?,
+    topInsetPx: Float,
+    bottomInsetPx: Float
+) {
+    val viewport = viewportBounds ?: return
+    val safeTop = viewport.top + topInsetPx
+    val safeBottom = (viewport.bottom - bottomInsetPx).coerceAtLeast(safeTop + 1f)
+    fun isFullyVisible(rect: Rect?): Boolean =
+        rect != null && rect.width > 0f && rect.height > 0f &&
+            rect.left >= viewport.left - 0.5f && rect.right <= viewport.right + 0.5f &&
+            rect.top >= safeTop - 0.5f && rect.bottom <= safeBottom + 0.5f
+
+    if (isFullyVisible(origin.boundsFor(zoomKey))) return
+
+    scrollToItem(itemIndex)
+    // Let the scrolled-to row compose and report its tile position.
+    repeat(3) { withFrameNanos { } }
+    val bounds = origin.boundsFor(zoomKey) ?: return
+    if (isFullyVisible(bounds)) return
+    val delta = bounds.center.y - (safeTop + safeBottom) / 2f
+    if (abs(delta) > 1f) {
+        scrollBy(0f, delta)
+        withFrameNanos { }
+    }
 }
 
 private fun openSpec(opening: Boolean): AnimationSpec<Float> =

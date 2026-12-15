@@ -70,6 +70,10 @@ object ThemeState {
     var palette by mutableStateOf(defaultPalette)
         private set
 
+    /** Bumped whenever the wallpaper is re-read, so wallpaper swatches recompose on live changes. */
+    var wallpaperRevision by mutableStateOf(0)
+        private set
+
     /** Automatic (follow the phone) unless the user pinned light or dark on the Appearance page. */
     var brightnessMode by mutableStateOf(BrightnessMode.SYSTEM)
         private set
@@ -150,6 +154,9 @@ object ThemeState {
         // The saved palette is only the last snapshot; in automatic mode follow the phone now (and
         // whenever the phone switches, through [syncWithSystem]).
         syncWithSystem(context)
+        // If the saved accent came from the wallpaper, catch up with wallpapers changed while the
+        // app was not running.
+        refreshWallpaperAccent(context)
     }
 
     /** The user picked Automatic, Light or Dark on the Appearance page. */
@@ -160,6 +167,33 @@ object ThemeState {
             .apply()
         applyBrightness(preferredLight(context))
         persistToPrefs(context, palette)
+    }
+
+    /** The user picked one of the fixed accent presets, so stop following the wallpaper. */
+    fun selectPreset(context: Context, preset: AppColorPalette) {
+        WallpaperAccentMemory.forget(context)
+        apply(preset, persist = true, context = context)
+    }
+
+    /**
+     * When the current accent is the wallpaper-derived one, updates it from the live wallpaper.
+     * Called when the wallpaper changes and whenever the app starts or returns to the foreground.
+     * Manual preset/custom accents are left untouched because they are not remembered as wallpaper ones.
+     */
+    fun refreshWallpaperAccent(context: Context) {
+        wallpaperRevision++
+        val remembered = WallpaperAccentMemory.read(context) ?: return
+        if (palette.id != CUSTOM_PALETTE_ID) return
+        val light = palette.isLight
+        val wallpaper = WallpaperAccents.read(context, light).firstOrNull() ?: return
+        if (wallpaper.toArgb() == remembered.toArgb()) return
+        val base = presetsFor(designLanguage, light).first()
+        WallpaperAccentMemory.remember(context, wallpaper)
+        apply(
+            base.copy(id = CUSTOM_PALETTE_ID, accent = wallpaper),
+            persist = true,
+            context = context
+        )
     }
 
     /** Re-applies the phone's brightness when Automatic is on; called on a configuration change. */

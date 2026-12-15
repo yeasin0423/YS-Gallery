@@ -292,7 +292,7 @@ private fun AppearanceContent() {
             PaletteRow(
                 presets = presetsFor(currentLanguage, lightMode),
                 currentPaletteId = currentPalette.id,
-                onSelectPreset = { preset -> ThemeState.apply(preset, context = context) },
+                onSelectPreset = { preset -> ThemeState.selectPreset(context, preset) },
                 onOpenCustomEditor = { showCustomEditor = true }
             )
         }

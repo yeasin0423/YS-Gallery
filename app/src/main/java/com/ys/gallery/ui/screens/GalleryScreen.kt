@@ -82,6 +82,7 @@ import dev.chrisbanes.haze.HazeState
 import com.ys.gallery.ui.design.HazeSource
 import com.ys.gallery.ui.design.LocalMediaOpenOrigin
 import com.ys.gallery.ui.design.MediaZoomTransition
+import com.ys.gallery.ui.design.revealOriginTile
 
 
 /**
@@ -247,6 +248,12 @@ fun GalleryScreen(
             val gridState = remember { LazyGridState() }
             val coroutineScope = rememberCoroutineScope()
             val density = LocalDensity.current
+            val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            val bottomPadding = bottomBarContentPadding(extra = 12.dp)
+
+            // Root bounds of the grid, so the origin sync below knows which part of the screen can
+            // actually show a tile (as opposed to a prefetched tile just outside the viewport).
+            var gridBoundsInRoot by remember { mutableStateOf<Rect?>(null) }
 
             // Lazy item index of each media item (full-span date headers each take one item). While
             // the viewer covers the grid, keep it scrolled to the page being viewed, hidden, so the
@@ -264,15 +271,21 @@ fun GalleryScreen(
                 indexById
             }
             val openOrigin = LocalMediaOpenOrigin.current
-            LaunchedEffect(selectedDetailIndex, gridCoveredByViewer) {
+            val originTopInsetPx = with(density) { (statusBarTop + 64.dp).toPx() }
+            val originBottomInsetPx = with(density) { bottomPadding.toPx() }
+            LaunchedEffect(selectedDetailIndex, gridCoveredByViewer, gridBoundsInRoot) {
                 val detailIndex = selectedDetailIndex
                 if (detailIndex != null && gridCoveredByViewer) {
                     val item = displayItems.getOrNull(detailIndex) ?: return@LaunchedEffect
-                    // If the tile is already on screen its bounds are known; only move the hidden
-                    // grid when the swiped-to item is off screen and not composed.
-                    if (openOrigin.boundsFor(item.zoomKey) != null) return@LaunchedEffect
                     val target = mediaGridIndex[item.id] ?: return@LaunchedEffect
-                    gridState.scrollToItem(target)
+                    gridState.revealOriginTile(
+                        origin = openOrigin,
+                        zoomKey = item.zoomKey,
+                        itemIndex = target,
+                        viewportBounds = gridBoundsInRoot,
+                        topInsetPx = originTopInsetPx,
+                        bottomInsetPx = originBottomInsetPx
+                    )
                 }
             }
 
@@ -297,9 +310,6 @@ fun GalleryScreen(
             val gridHaze = remember { HazeState() }
             var viewMenuOpen by remember { mutableStateOf(false) }
             var viewMenuAnchor by remember { mutableStateOf<Rect?>(null) }
-
-            val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            val bottomPadding = bottomBarContentPadding(extra = 12.dp)
 
             // Compose's low-level long-press-drag detector (used for selection) and each tile's
             // plain `clickable` both observe the same raw touch stream. A press-then-release with
@@ -342,6 +352,7 @@ fun GalleryScreen(
                     state = gridState,
                     modifier = Modifier
                         .fillMaxSize()
+                        .onGloballyPositioned { gridBoundsInRoot = it.boundsInRoot() }
                         .detectPinchToZoomGrid(
                             onZoomIn = onZoomIn,
                             onZoomOut = onZoomOut

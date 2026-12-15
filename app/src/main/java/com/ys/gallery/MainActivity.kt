@@ -3,9 +3,11 @@ import com.ys.gallery.ui.i18n.strings
 
 import android.Manifest
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -119,6 +121,7 @@ import com.ys.gallery.ui.screens.ExternalViewRequest
 import com.ys.gallery.ui.screens.loadExternalRequest
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -141,6 +144,38 @@ class MainActivity : ComponentActivity() {
      * choice back; a caller that allows several gets tickable tiles instead.
      */
     private val pickRequest = mutableStateOf<PickRequest?>(null)
+
+    private var wallpaperReceiverRegistered = false
+
+    /**
+     * Wallpaper changes arrive while the app is open; the accent follows them only when it is
+     * currently the wallpaper-derived one (manual presets/custom accents are left alone).
+     */
+    private val wallpaperReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            ThemeState.refreshWallpaperAccent(this@MainActivity)
+            // Some ROMs publish the new dynamic palette a beat after the broadcast.
+            lifecycleScope.launch {
+                delay(600)
+                ThemeState.refreshWallpaperAccent(this@MainActivity)
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!wallpaperReceiverRegistered) {
+            ContextCompat.registerReceiver(
+                this,
+                wallpaperReceiver,
+                IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            wallpaperReceiverRegistered = true
+        }
+        // Also catch a wallpaper changed while the app was in the background.
+        ThemeState.refreshWallpaperAccent(this)
+    }
 
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -186,6 +221,10 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
+        if (wallpaperReceiverRegistered) {
+            runCatching { unregisterReceiver(wallpaperReceiver) }
+            wallpaperReceiverRegistered = false
+        }
         if (!isChangingConfigurations) {
             com.ys.gallery.util.LauncherIcon.apply(applicationContext)
         }
@@ -982,6 +1021,7 @@ private fun GalleryAppContent(
                     }
 
                     PushedScreen.TRASH -> {
+                        var trashGridCoveredByViewer by remember { mutableStateOf(false) }
                         BackHandler(enabled = isTrashOpen) {
                             if (selectedItemIndex != null) {
                                 viewModel.closeDetail()
@@ -1001,7 +1041,9 @@ private fun GalleryAppContent(
                                     onRestoreAll = { viewModel.restoreAllTrash() },
                                     onEmptyTrash = { viewModel.emptyTrash() },
                                     onRestoreItems = { viewModel.restoreItems(it) },
-                                    onDeleteItems = { viewModel.deleteItemsPermanently(it) }
+                                    onDeleteItems = { viewModel.deleteItemsPermanently(it) },
+                                    selectedDetailIndex = if (detailSource == DetailSource.TRASH) selectedItemIndex else null,
+                                    gridCoveredByViewer = trashGridCoveredByViewer
                                 )
                                 // TrashScreen draws its own bottom fade so the selection action bar stays
                                 // above it, exactly like the album grids.
@@ -1009,7 +1051,8 @@ private fun GalleryAppContent(
                                 // A deleted item opens full size too, with only restore / delete permanently / details.
                                 MediaZoomTransition(
                                     visible = selectedItemIndex != null && detailSource == DetailSource.TRASH,
-                                    originKey = trashedMedia.getOrNull(selectedItemIndex ?: -1)?.zoomKey
+                                    originKey = trashedMedia.getOrNull(selectedItemIndex ?: -1)?.zoomKey,
+                                    onCoveringChange = { trashGridCoveredByViewer = it }
                                 ) {
                                     MediaDetailScreen(
                                         mediaList = trashedMedia,

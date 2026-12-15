@@ -26,7 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.ys.gallery.model.MediaItem
 import com.ys.gallery.ui.components.MediaGridItem
@@ -38,6 +42,7 @@ import dev.chrisbanes.haze.HazeState
 import com.ys.gallery.ui.design.HazeSource
 import com.ys.gallery.ui.design.LocalMediaOpenOrigin
 import com.ys.gallery.ui.design.MediaZoomTransition
+import com.ys.gallery.ui.design.revealOriginTile
 
 /**
  * Favorites: the grid scrolls underneath the frosted top bar; tapping opens the
@@ -75,6 +80,8 @@ fun FavoritesScreen(
     val favoritesHaze = remember { HazeState() }
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val density = LocalDensity.current
+    var gridBoundsInRoot by remember { mutableStateOf<Rect?>(null) }
     // While the fullscreen viewer covers everything, the grid below it is not drawn at all.
     var gridCoveredByViewer by remember { mutableStateOf(false) }
     // A multi-select pick turns the grid into tickable tiles.
@@ -89,11 +96,20 @@ fun FavoritesScreen(
     // Keep the hidden grid on the page the viewer is showing so closing shrinks into the
     // last-viewed item's tile rather than the first one opened.
     val openOrigin = LocalMediaOpenOrigin.current
-    LaunchedEffect(selectedDetailIndex, gridCoveredByViewer) {
+    val originTopInsetPx = with(density) { (statusBarTop + 64.dp).toPx() }
+    val originBottomInsetPx = with(density) { (navigationBottom + 24.dp).toPx() }
+    LaunchedEffect(selectedDetailIndex, gridCoveredByViewer, gridBoundsInRoot) {
         val detailIndex = selectedDetailIndex
         if (detailIndex != null && gridCoveredByViewer && detailIndex in displayFavorites.indices) {
             val item = displayFavorites[detailIndex]
-            if (openOrigin.boundsFor(item.zoomKey) == null) gridState.scrollToItem(detailIndex)
+            gridState.revealOriginTile(
+                origin = openOrigin,
+                zoomKey = item.zoomKey,
+                itemIndex = detailIndex,
+                viewportBounds = gridBoundsInRoot,
+                topInsetPx = originTopInsetPx,
+                bottomInsetPx = originBottomInsetPx
+            )
         }
     }
 
@@ -124,7 +140,9 @@ fun FavoritesScreen(
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columnCount),
                     state = gridState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned { gridBoundsInRoot = it.boundsInRoot() },
                     contentPadding = PaddingValues(
                         start = theme.shapes.gridHorizontalPadding,
                         end = theme.shapes.gridHorizontalPadding,

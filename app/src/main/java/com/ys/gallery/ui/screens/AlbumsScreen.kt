@@ -150,6 +150,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import com.ys.gallery.ui.design.LocalMediaOpenOrigin
 import com.ys.gallery.ui.design.MediaZoomTransition
 import com.ys.gallery.ui.design.StatusBarScrim
+import com.ys.gallery.ui.design.revealOriginTile
 import kotlin.math.abs
 
 /**
@@ -451,21 +452,29 @@ fun AlbumsScreen(
 
     // While the fullscreen viewer covers everything, the grid below it is not drawn at all.
     var gridCoveredByViewer by remember { mutableStateOf(false) }
+    // Root bounds of the grid, used to tell a visible tile from a prefetched one just outside.
+    var gridBoundsInRoot by remember { mutableStateOf<Rect?>(null) }
 
     // Keep the hidden album grid scrolled to the page the viewer is on, so closing shrinks into
     // the last-viewed item's tile instead of the first one. Media tiles follow the optional
     // breadcrumbs and sub-album section headers.
     val openOrigin = LocalMediaOpenOrigin.current
-    LaunchedEffect(selectedDetailIndex, gridCoveredByViewer) {
+    val originTopInsetPx = with(density) { (statusBarTop + 64.dp).toPx() }
+    val originBottomInsetPx = with(density) { bottomBarContentPadding(0.dp).toPx() }
+    LaunchedEffect(selectedDetailIndex, gridCoveredByViewer, gridBoundsInRoot) {
         val detailIndex = selectedDetailIndex
         if (detailIndex != null && gridCoveredByViewer && isInsideAlbum) {
             val item = displayAlbumMedia.getOrNull(detailIndex) ?: return@LaunchedEffect
-            // Visible tiles already have bounds; only scroll the hidden grid when needed to compose
-            // the item the viewer was swiped to.
-            if (openOrigin.boundsFor(item.zoomKey) != null) return@LaunchedEffect
             var headerCount = if (breadcrumbs.size > 1) 1 else 0
             if (levelAlbums.isNotEmpty()) headerCount += 3
-            albumGridState.scrollToItem(headerCount + detailIndex)
+            albumGridState.revealOriginTile(
+                origin = openOrigin,
+                zoomKey = item.zoomKey,
+                itemIndex = headerCount + detailIndex,
+                viewportBounds = gridBoundsInRoot,
+                topInsetPx = originTopInsetPx,
+                bottomInsetPx = originBottomInsetPx
+            )
         }
     }
 
@@ -620,7 +629,10 @@ fun AlbumsScreen(
                                 else if (rootColumns < 5) onSetAlbumColumns(rootColumns + 1)
                             }
                         )
-                        .onGloballyPositioned { gridOriginInRoot = it.positionInRoot() }
+                        .onGloballyPositioned {
+                            gridOriginInRoot = it.positionInRoot()
+                            gridBoundsInRoot = it.boundsInRoot()
+                        }
                         .then(
                             // Holding arranges the list - but not while albums are being ticked, where a
                             // hold would otherwise pick one up mid-selection.

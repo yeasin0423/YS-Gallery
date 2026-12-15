@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yeasin0423/YSGallery/releases/latest"><img src="https://img.shields.io/github/v/release/yeasin0423/YSGallery?style=flat-square" alt="Latest release"></a>
-  <a href="https://github.com/yeasin0423/YSGallery/actions/workflows/build-release.yml"><img src="https://github.com/yeasin0423/YSGallery/actions/workflows/build-release.yml/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/yeasin0423/YS-Gallery/releases/latest"><img src="https://img.shields.io/github/v/release/yeasin0423/YS-Gallery?style=flat-square" alt="Latest release"></a>
+  <a href="https://github.com/yeasin0423/YS-Gallery/actions/workflows/build-release.yml"><img src="https://github.com/yeasin0423/YS-Gallery/actions/workflows/build-release.yml/badge.svg" alt="Build status"></a>
   <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10+">
   <img src="https://img.shields.io/badge/No_internet_permission-2ea043?style=flat-square" alt="No internet permission">
   <img src="https://img.shields.io/badge/Design-Samsung_One_UI-1428A0?style=flat-square" alt="Samsung One UI styling">
 </p>
 
 <p align="center">
-  <a href="https://github.com/yeasin0423/YSGallery/releases/latest"><img src="https://img.shields.io/badge/Download-Latest_release-2ea043?style=for-the-badge" alt="Download latest release"></a>
+  <a href="https://github.com/yeasin0423/YS-Gallery/releases/latest"><img src="https://img.shields.io/badge/Download-Latest_release-2ea043?style=for-the-badge" alt="Download latest release"></a>
 </p>
 
 ---
@@ -90,7 +90,7 @@ your photos and videos. Albums, settings and edits are stored on the device.
 
 ## Download
 
-Signed builds are published on the [releases page](https://github.com/yeasin0423/YSGallery/releases).
+Signed builds are published on the [releases page](https://github.com/yeasin0423/YS-Gallery/releases).
 
 ## Build from source
 
