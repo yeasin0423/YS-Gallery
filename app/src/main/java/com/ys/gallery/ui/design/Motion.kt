@@ -300,7 +300,7 @@ suspend fun LazyGridState.revealOriginTile(
     if (isFullyVisible(bounds)) return
     val delta = bounds.center.y - (safeTop + safeBottom) / 2f
     if (abs(delta) > 1f) {
-        scrollBy(0f, delta)
+        scrollBy(delta)
         withFrameNanos { }
     }
 }
