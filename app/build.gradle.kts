@@ -22,8 +22,8 @@ android {
         applicationId = "com.ys.gallery"
         minSdk = 29
         targetSdk = 34
-        versionCode = 170
-        versionName = "17.0"
+        versionCode = 171
+        versionName = "17.1"
         // True while this version is still in testing; set to false for the published release. The
         // About page shows it (and whether this is a debug build) next to the version.
         buildConfigField("boolean", "PRERELEASE", "false")

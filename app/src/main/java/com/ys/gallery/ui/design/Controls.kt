@@ -434,13 +434,16 @@ fun ThemedButton(
         DialogButtonStyle.Destructive -> palette.onErrorContainer
         else -> palette.onSurface
     }
+    // Material 3 disabled treatment: neutral container and clearly readable muted label.
+    val disabledContainer = palette.onSurface.copy(alpha = 0.12f)
+    val disabledContent = palette.onSurface.copy(alpha = 0.60f)
     val shape = RoundedCornerShape(26.dp)
 
     Box(
         modifier = modifier
             .height(52.dp)
             .clip(shape)
-            .background(if (enabled) container else container.copy(alpha = container.alpha * 0.4f))
+            .background(if (enabled) container else disabledContainer)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(),
@@ -452,12 +455,12 @@ fun ThemedButton(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
-                Icon(icon, null, tint = if (enabled) content else content.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
+                Icon(icon, null, tint = if (enabled) content else disabledContent, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Text(
                 text = text,
-                color = if (enabled) content else content.copy(alpha = 0.5f),
+                color = if (enabled) content else disabledContent,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1
