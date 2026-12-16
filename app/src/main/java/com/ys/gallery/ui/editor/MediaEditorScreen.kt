@@ -2476,7 +2476,7 @@ private fun EditorTopBar(
                 .background(palette.surface)
                 .clickable(
                     interactionSource = closeInteraction,
-                    indication = ripple(color = palette.onBackground),
+                    indication = ripple(color = palette.onSurface),
                     enabled = closeEnabled,
                     onClick = onClose
                 ),
@@ -2485,13 +2485,13 @@ private fun EditorTopBar(
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = strings.close,
-                tint = if (closeEnabled) palette.onBackground else palette.textMuted,
+                tint = if (closeEnabled) palette.onSurface else palette.textMuted,
                 modifier = Modifier.size(25.dp)
             )
         }
         Text(
             text = strings.edit,
-            color = palette.onBackground,
+            color = palette.onSurface,
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -2552,7 +2552,7 @@ private fun TopBarIconButton(
             .clip(CircleShape)
             .clickable(
                 interactionSource = interaction,
-                indication = ripple(color = palette.onBackground),
+                indication = ripple(color = palette.onSurface),
                 enabled = enabled,
                 onClick = onClick
             ),
@@ -2561,7 +2561,7 @@ private fun TopBarIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (enabled) palette.onBackground else palette.textMuted.copy(alpha = 0.5f),
+            tint = if (enabled) palette.onSurface else palette.textMuted.copy(alpha = 0.5f),
             modifier = Modifier.size(iconSize)
         )
     }
@@ -2797,7 +2797,7 @@ private fun PanelAction(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalAppTheme.current.palette
-    val content = if (enabled) palette.onBackground else palette.textMuted
+    val content = if (enabled) palette.onSurface else palette.textMuted
     Row(
         modifier = modifier
             .height(46.dp)
@@ -2854,7 +2854,7 @@ private fun RatioPicker(selected: CropRatio, onSelect: (CropRatio) -> Unit) {
             ) {
                 Text(
                     text = label,
-                    color = if (isSelected) palette.onAccent else palette.onBackground,
+                    color = if (isSelected) palette.onAccent else palette.onSurface,
                     fontSize = 14.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1
@@ -2999,7 +2999,7 @@ private fun CompareButton(
             .size(40.dp)
             .clip(CircleShape)
             .background(palette.surface.copy(alpha = 0.94f))
-            .border(1.dp, palette.onBackground.copy(alpha = 0.10f), CircleShape)
+            .border(1.dp, palette.onSurface.copy(alpha = 0.10f), CircleShape)
             .pointerInput(enabled, comparisonOpen) {
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
@@ -3042,7 +3042,7 @@ private fun CompareButton(
         Icon(
             imageVector = Icons.Rounded.Compare,
             contentDescription = strings.compare,
-            tint = if (enabled) palette.onBackground else palette.textMuted,
+            tint = if (enabled) palette.onSurface else palette.textMuted,
             modifier = Modifier.size(22.dp)
         )
     }
@@ -3068,7 +3068,7 @@ private fun TextEntryBar(
             .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp)
             .clip(shape)
             .background(palette.surface.copy(alpha = 0.98f))
-            .border(1.dp, palette.onBackground.copy(alpha = 0.08f), shape)
+            .border(1.dp, palette.onSurface.copy(alpha = 0.08f), shape)
             .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -3077,7 +3077,7 @@ private fun TextEntryBar(
             onValueChange = onValueChange,
             enabled = enabled,
             singleLine = true,
-            textStyle = TextStyle(color = palette.onBackground, fontSize = 16.sp),
+            textStyle = TextStyle(color = palette.onSurface, fontSize = 16.sp),
             cursorBrush = SolidColor(palette.accent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone() }),

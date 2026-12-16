@@ -47,7 +47,7 @@ fun LargeHeader(
         ) {
             Text(
                 text = title,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,

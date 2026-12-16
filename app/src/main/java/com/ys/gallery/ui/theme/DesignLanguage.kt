@@ -85,19 +85,25 @@ data class AppColorPalette(
 ) {
     val background: Color get() = scheme.background
     val onBackground: Color get() = scheme.onBackground
+    val onSurface: Color get() = scheme.onSurface
     val textMuted: Color get() = scheme.onSurfaceVariant
     val surface: Color get() = scheme.surfaceContainerLow
     val surfaceVariant: Color get() = scheme.surfaceContainerHigh
     val accent: Color get() = scheme.primary
+    val primary: Color get() = scheme.primary
+    val onSurfaceVariant: Color get() = scheme.onSurfaceVariant
     val cardBorder: Color get() = scheme.outlineVariant
     val overlayScrim: Color get() = scheme.scrim
+    val scrim: Color get() = scheme.scrim
 
     val primaryContainer: Color get() = scheme.primaryContainer
     val onPrimaryContainer: Color get() = scheme.onPrimaryContainer
     val secondary: Color get() = scheme.secondary
+    val onSecondary: Color get() = scheme.onSecondary
     val secondaryContainer: Color get() = scheme.secondaryContainer
     val onSecondaryContainer: Color get() = scheme.onSecondaryContainer
     val tertiary: Color get() = scheme.tertiary
+    val onTertiary: Color get() = scheme.onTertiary
     val tertiaryContainer: Color get() = scheme.tertiaryContainer
     val onTertiaryContainer: Color get() = scheme.onTertiaryContainer
     val surfaceContainerLowest: Color get() = scheme.surfaceContainerLowest

@@ -85,7 +85,7 @@ fun BottomNavigationBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(palette.background)
+            .background(palette.surfaceContainer)
             .navigationBarsPadding()
     ) {
         // Hairline divider between the content and the bar.
@@ -93,7 +93,7 @@ fun BottomNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(palette.cardBorder)
+                .background(palette.outlineVariant)
         )
         Row(
             modifier = Modifier
@@ -102,7 +102,7 @@ fun BottomNavigationBar(
         ) {
             NAV_TABS.forEach { tab ->
                 val selected = tab.tab == currentTab
-                val tint = if (selected) palette.accent else palette.textMuted
+                val tint = if (selected) palette.primary else palette.onSurfaceVariant
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -166,10 +166,10 @@ fun SelectionActionBar(
                     .glass(RoundedCornerShape(percent = 50))
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
-                LabeledAction(Icons.Outlined.Share, strings.send, enabled, palette.onBackground, Modifier.width(74.dp), onShare)
-                LabeledAction(Icons.AutoMirrored.Rounded.DriveFileMove, strings.move, enabled, palette.onBackground, Modifier.width(74.dp), onMove)
-                LabeledAction(Icons.Outlined.GridView, strings.collage, enabled && collageEnabled, palette.onBackground, Modifier.width(74.dp), onCollage)
-                LabeledAction(Icons.Outlined.Delete, strings.delete, enabled, palette.onBackground, Modifier.width(74.dp), onDelete)
+                LabeledAction(Icons.Outlined.Share, strings.send, enabled, palette.onSurface, Modifier.width(74.dp), onShare)
+                LabeledAction(Icons.AutoMirrored.Rounded.DriveFileMove, strings.move, enabled, palette.onSurface, Modifier.width(74.dp), onMove)
+                LabeledAction(Icons.Outlined.GridView, strings.collage, enabled && collageEnabled, palette.onSurface, Modifier.width(74.dp), onCollage)
+                LabeledAction(Icons.Outlined.Delete, strings.delete, enabled, palette.error, Modifier.width(74.dp), onDelete)
             }
         }
 
@@ -202,8 +202,8 @@ fun TrashSelectionActionBar(
                 .glass(RoundedCornerShape(percent = 50))
                 .padding(horizontal = 14.dp, vertical = 4.dp)
         ) {
-            LabeledAction(Icons.Rounded.Restore, strings.restore, enabled, palette.onBackground, Modifier.width(92.dp), onRestore)
-            LabeledAction(Icons.Outlined.DeleteForever, strings.delete, enabled, palette.onBackground, Modifier.width(92.dp), onDelete)
+            LabeledAction(Icons.Rounded.Restore, strings.restore, enabled, palette.onSurface, Modifier.width(92.dp), onRestore)
+            LabeledAction(Icons.Outlined.DeleteForever, strings.delete, enabled, palette.error, Modifier.width(92.dp), onDelete)
         }
     }
 }
@@ -217,7 +217,7 @@ private fun LabeledAction(
     modifier: Modifier,
     onClick: () -> Unit
 ) {
-    val color = if (enabled) tint else tint.copy(alpha = 0.35f)
+    val color = if (enabled) tint else tint.copy(alpha = 0.38f)
     Column(
         modifier = modifier
             .fillMaxHeight()

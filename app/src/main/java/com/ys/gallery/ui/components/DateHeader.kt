@@ -47,7 +47,7 @@ fun DateHeader(
         }
         Text(
             text = title,
-            color = palette.onBackground,
+            color = palette.onSurface,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold
         )

@@ -76,7 +76,7 @@ private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 @Composable
 fun rememberThemedIndication(): Indication {
     val palette = LocalAppTheme.current.palette
-    return ripple(color = palette.onBackground)
+    return ripple(color = palette.onSurface)
 }
 
 /**

@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import com.ys.gallery.util.WallpaperAccents
 
 private const val THEME_PREFS_NAME = "amoled_gallery_theme"
 private const val KEY_PALETTE_ID = "palette_id"
@@ -22,9 +21,11 @@ private const val KEY_CUSTOM_ACCENT = "custom_accent"
 private const val KEY_CUSTOM_CARD_BORDER = "custom_cardBorder"
 private const val KEY_CUSTOM_OVERLAY_SCRIM = "custom_overlayScrim"
 private const val KEY_BRIGHTNESS_MODE = "brightness_mode"
+private const val KEY_PALETTE_CHOSEN = "palette_chosen"
 
-/** The palette the app shipped with before wallpaper accents became the default. */
+/** The palettes the app shipped with before wallpaper accents became the default. */
 private const val STOCK_DARK_PALETTE_ID = "oneui_blue"
+private const val STOCK_LIGHT_PALETTE_ID = "oneui_light_blue"
 
 /** How the app picks light or dark: Automatic follows the phone, Light and Dark pin it. */
 enum class BrightnessMode { SYSTEM, LIGHT, DARK }
@@ -88,6 +89,7 @@ object ThemeState {
     fun load(context: Context) {
         val prefs = context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE)
         val savedPaletteId = prefs.getString(KEY_PALETTE_ID, null)
+        val paletteChosen = prefs.getBoolean(KEY_PALETTE_CHOSEN, false)
         val language = DesignLanguage.SAMSUNG_ONEUI
         // Builds before automatic mode existed have no brightness key. Its absence is used once, to
         // keep the brightness an upgraded install was already showing instead of following the phone.
@@ -107,17 +109,23 @@ object ThemeState {
             else -> presetsFor(language).find { it.id == savedPaletteId }?.isLight ?: false
         }
 
-        // Fresh installs, the legacy default and old "wallpaper accent" picks become the full
-        // Material You wallpaper scheme.
+        // Fresh installs, the legacy stock accents, old default blues that were never explicitly
+        // chosen and old "wallpaper accent" picks become the full Material You wallpaper scheme.
+        val legacyStockAccent = !paletteChosen &&
+            (savedPaletteId == STOCK_DARK_PALETTE_ID || savedPaletteId == STOCK_LIGHT_PALETTE_ID)
         val legacyWallpaperAccent = savedPaletteId == null ||
             (savedPaletteId == CUSTOM_PALETTE_ID && WallpaperAccentMemory.read(context) != null) ||
-            (!seenBrightnessChoice && savedPaletteId == STOCK_DARK_PALETTE_ID)
+            legacyStockAccent
         if (savedPaletteId == MATERIAL_YOU_ID || legacyWallpaperAccent) {
             if (!seenBrightnessChoice) {
-                brightnessMode =
-                    if (savedPaletteId == null) BrightnessMode.SYSTEM else BrightnessMode.DARK
+                brightnessMode = when {
+                    savedPaletteId == null || savedPaletteId == MATERIAL_YOU_ID ->
+                        BrightnessMode.SYSTEM
+                    savedIsLight -> BrightnessMode.LIGHT
+                    else -> BrightnessMode.DARK
+                }
             }
-            val resolved = materialYouPalette(context, savedIsLight)
+            val resolved = materialYouPalette(context, preferredLight(context))
             apply(resolved, persist = false)
             if (savedPaletteId == CUSTOM_PALETTE_ID) WallpaperAccentMemory.forget(context)
             prefs.edit()
@@ -156,6 +164,7 @@ object ThemeState {
     /** The user picked the wallpaper-derived Material You palette. */
     fun selectMaterialYou(context: Context) {
         WallpaperAccentMemory.forget(context)
+        markChosen(context)
         val resolved = materialYouPalette(context, palette.isLight)
         apply(resolved, persist = true, context = context)
     }
@@ -163,13 +172,22 @@ object ThemeState {
     /** The user picked one of the fixed accent presets, so stop following the wallpaper. */
     fun selectPreset(context: Context, preset: AppColorPalette) {
         WallpaperAccentMemory.forget(context)
+        markChosen(context)
         apply(preset, persist = true, context = context)
     }
 
     /** The user picked a manual custom accent seed. */
     fun selectCustom(context: Context, accent: Color) {
         WallpaperAccentMemory.forget(context)
+        markChosen(context)
         apply(customPalette(accent, palette.isLight), persist = true, context = context)
+    }
+
+    /** Records that an accent/palette was picked on purpose, so an upgrade never migrates it. */
+    private fun markChosen(context: Context) {
+        context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_PALETTE_CHOSEN, true)
+            .apply()
     }
 
     /**

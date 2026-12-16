@@ -86,7 +86,7 @@ internal fun EditorTabs(selected: EditorTab, enabled: Boolean, onSelect: (Editor
             ) {
                 Text(
                     text = tabLabel(tab),
-                    color = if (isSelected) palette.onAccent else palette.onBackground,
+                    color = if (isSelected) palette.onAccent else palette.onSurface,
                     fontSize = 14.sp,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                 )
@@ -129,7 +129,7 @@ internal fun AdjustPanel(
         ) {
             Text(
                 text = adjustmentLabel(selected),
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -220,7 +220,7 @@ private fun AdjustmentStepButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (enabled) palette.onBackground else palette.textMuted,
+            tint = if (enabled) palette.onSurface else palette.textMuted,
             modifier = Modifier.size(19.dp)
         )
     }
@@ -240,7 +240,7 @@ private fun AdjustmentChip(label: String, selected: Boolean, onClick: () -> Unit
     ) {
         Text(
             text = label,
-            color = if (selected) palette.onAccent else palette.onBackground,
+            color = if (selected) palette.onAccent else palette.onSurface,
             fontSize = 13.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1
@@ -340,7 +340,7 @@ internal fun FilterPanel(
                             Spacer(modifier = Modifier.height(5.dp))
                             Text(
                                 text = filter.name,
-                                color = if (isSelected) palette.accent else palette.onBackground,
+                                color = if (isSelected) palette.accent else palette.onSurface,
                                 fontSize = 11.sp,
                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                 maxLines = 1
@@ -386,7 +386,7 @@ internal fun FilterPanel(
                         Spacer(modifier = Modifier.height(5.dp))
                         Text(
                             text = frameLabel(option),
-                            color = if (isSelected) palette.accent else palette.onBackground,
+                            color = if (isSelected) palette.accent else palette.onSurface,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 1
@@ -460,7 +460,7 @@ internal fun FilterPanel(
                         Spacer(modifier = Modifier.height(5.dp))
                         Text(
                             text = bokehLabel(option),
-                            color = if (isSelected) palette.accent else palette.onBackground,
+                            color = if (isSelected) palette.accent else palette.onSurface,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 1
@@ -534,7 +534,7 @@ private fun <T> SegmentedToggle(
             ) {
                 Text(
                     text = label,
-                    color = if (active) palette.onAccent else palette.onBackground,
+                    color = if (active) palette.onAccent else palette.onSurface,
                     fontSize = 13.sp,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
                 )
@@ -608,7 +608,7 @@ private fun DrawColorRow(color: Color, enabled: Boolean, onSelectColor: (Color) 
                         .size(if (selected) 28.dp else 32.dp)
                         .clip(CircleShape)
                         .background(swatch)
-                        .border(1.dp, palette.onBackground.copy(alpha = 0.16f), CircleShape)
+                        .border(1.dp, palette.onSurface.copy(alpha = 0.16f), CircleShape)
                 )
             }
         }
@@ -703,7 +703,7 @@ private fun FocusSlider(
         ) {
             Text(
                 text = label,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -788,7 +788,7 @@ private fun BrushSizeSlider(
     ) {
         Text(
             text = strings.brushSize,
-            color = palette.onBackground,
+            color = palette.onSurface,
             fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold
         )
@@ -800,7 +800,7 @@ private fun BrushSizeSlider(
                     .size((brushWidth / MaxDrawWidth * 18f).coerceIn(4f, 18f).dp)
                     .clip(CircleShape)
                     .background(dotColor)
-                    .border(1.dp, palette.onBackground.copy(alpha = 0.2f), CircleShape)
+                    .border(1.dp, palette.onSurface.copy(alpha = 0.2f), CircleShape)
             )
         }
     }
@@ -867,7 +867,7 @@ internal fun TextPanel(
         ) {
             Text(
                 text = strings.textSize,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -936,7 +936,7 @@ private fun FontChip(
     ) {
         Text(
             text = fontLabel(font),
-            color = if (selected) palette.onAccent else palette.onBackground,
+            color = if (selected) palette.onAccent else palette.onSurface,
             fontFamily = family,
             fontWeight = weight,
             fontStyle = style,

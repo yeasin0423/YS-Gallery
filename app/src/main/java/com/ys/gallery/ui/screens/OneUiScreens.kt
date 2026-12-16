@@ -93,29 +93,78 @@ internal fun OneUiMenuContent(
     onOpenHelp: () -> Unit,
     onOpenInfo: () -> Unit
 ) {
+    val palette = LocalAppTheme.current.palette
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card {
-            IconRow(Icons.Rounded.Favorite, Color(0xFFF2586E), strings.favorites, onOpenFavorites)
+            IconRow(
+                Icons.Rounded.Favorite,
+                palette.primaryContainer,
+                palette.onPrimaryContainer,
+                strings.favorites,
+                onOpenFavorites
+            )
             Divider(start = 78.dp)
-            IconRow(Icons.Rounded.Delete, Color(0xFFF4731F), strings.trash, onOpenTrash)
+            IconRow(
+                Icons.Rounded.Delete,
+                palette.errorContainer,
+                palette.onErrorContainer,
+                strings.trash,
+                onOpenTrash
+            )
         }
         Card {
-            IconRow(Icons.Rounded.Palette, Color(0xFF7B61F0), strings.appearance, onOpenDesign)
+            IconRow(
+                Icons.Rounded.Palette,
+                palette.secondaryContainer,
+                palette.onSecondaryContainer,
+                strings.appearance,
+                onOpenDesign
+            )
             Divider(start = 78.dp)
-            IconRow(Icons.Rounded.Settings, Color(0xFF3E7BFA), strings.general, onOpenSettings)
+            IconRow(
+                Icons.Rounded.Settings,
+                palette.tertiaryContainer,
+                palette.onTertiaryContainer,
+                strings.general,
+                onOpenSettings
+            )
         }
         Card {
-            IconRow(Icons.Rounded.Storage, Color(0xFF4CC34F), strings.storage, onOpenStorage)
+            IconRow(
+                Icons.Rounded.Storage,
+                palette.primaryContainer,
+                palette.onPrimaryContainer,
+                strings.storage,
+                onOpenStorage
+            )
             Divider(start = 78.dp)
-            IconRow(Icons.AutoMirrored.Rounded.HelpOutline, Color(0xFF5B8DEF), strings.help, onOpenHelp)
+            IconRow(
+                Icons.AutoMirrored.Rounded.HelpOutline,
+                palette.secondaryContainer,
+                palette.onSecondaryContainer,
+                strings.help,
+                onOpenHelp
+            )
             Divider(start = 78.dp)
-            IconRow(Icons.Rounded.Info, Color(0xFF8E8E93), strings.info, onOpenInfo)
+            IconRow(
+                Icons.Rounded.Info,
+                palette.surfaceContainerHighest,
+                palette.onSurfaceVariant,
+                strings.info,
+                onOpenInfo
+            )
         }
     }
 }
 
 @Composable
-private fun IconRow(icon: ImageVector, color: Color, title: String, onClick: () -> Unit) {
+private fun IconRow(
+    icon: ImageVector,
+    containerColor: Color,
+    contentColor: Color,
+    title: String,
+    onClick: () -> Unit
+) {
     val palette = LocalAppTheme.current.palette
     Row(
         modifier = Modifier
@@ -128,15 +177,15 @@ private fun IconRow(icon: ImageVector, color: Color, title: String, onClick: () 
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(color),
+                .background(containerColor),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = contentColor, modifier = Modifier.size(22.dp))
         }
         Spacer(modifier = Modifier.width(18.dp))
         Text(
             text = title,
-            color = palette.onBackground,
+            color = palette.onSurface,
             fontSize = 19.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -207,7 +256,7 @@ internal fun OneUiSettingsPage(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     BackChevron(onBack)
-                    Text(title, color = palette.onBackground, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(title, color = palette.onSurface, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
 
                 Column(
@@ -262,7 +311,7 @@ private fun BackChevron(onBack: () -> Unit) {
             .clickable(onClick = onBack),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBackIos, strings.back, tint = palette.onBackground, modifier = Modifier.size(24.dp))
+        Icon(Icons.AutoMirrored.Rounded.ArrowBackIos, strings.back, tint = palette.onSurface, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -365,7 +414,7 @@ private fun PermissionRow(granted: Boolean, onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(strings.allFilesAccess, color = palette.onBackground, fontSize = 19.sp)
+            Text(strings.allFilesAccess, color = palette.onSurface, fontSize = 19.sp)
             Text(
                 text = if (granted) strings.allFilesGranted else strings.allFilesNotGranted,
                 color = if (granted) palette.accent else palette.textMuted,
@@ -405,7 +454,7 @@ private fun HelpTopic(title: String, body: String) {
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(title, color = palette.onBackground, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = palette.onSurface, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(body, color = palette.textMuted, fontSize = 15.sp, lineHeight = 21.sp)
         }
     }
@@ -452,7 +501,7 @@ private fun InfoContent(appVersionName: String) {
                     )
                     .padding(horizontal = 22.dp, vertical = 15.dp)
             ) {
-                Text(title, color = palette.onBackground, fontSize = 19.sp)
+                Text(title, color = palette.onSurface, fontSize = 19.sp)
                 Text(value, color = palette.accent, fontSize = 15.sp)
             }
         }
@@ -473,7 +522,7 @@ private fun InfoContent(appVersionName: String) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = strings.easterEggMessage,
-                        color = palette.onBackground,
+                        color = palette.onSurface,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -515,7 +564,7 @@ private fun <T> ChoiceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(label(option), color = palette.onBackground, fontSize = 19.sp)
+                    Text(label(option), color = palette.onSurface, fontSize = 19.sp)
                     if (description != null) {
                         Text(description(option), color = palette.textMuted, fontSize = 14.sp, lineHeight = 18.sp)
                     }
@@ -547,7 +596,7 @@ private fun Divider(start: androidx.compose.ui.unit.Dp) {
             .padding(start = start, end = 20.dp)
             .fillMaxWidth()
             .height(1.dp)
-            .background(palette.onBackground.copy(alpha = 0.08f))
+            .background(palette.outlineVariant)
     )
 }
 
@@ -575,7 +624,7 @@ private fun Paragraph(text: String) {
     val palette = LocalAppTheme.current.palette
     Text(
         text = text,
-        color = palette.onBackground.copy(alpha = 0.88f),
+        color = palette.onSurface,
         fontSize = 16.sp,
         lineHeight = 22.sp,
         modifier = Modifier.padding(horizontal = 22.dp)
@@ -585,11 +634,6 @@ private fun Paragraph(text: String) {
 // ---------------------------------------------------------------------------------------------
 // Storage
 // ---------------------------------------------------------------------------------------------
-
-private val OneUiPhotoColor = Color(0xFFF0506E)
-private val OneUiVideoColor = Color(0xFF8E54E9)
-private val OneUiTrashColor = Color(0xFFB4DC1E)
-private val OneUiOtherColor = Color(0xFF34B6D6)
 
 @Composable
 private fun StorageContent(
@@ -604,7 +648,10 @@ private fun StorageContent(
     onOpenTrash: () -> Unit
 ) {
     val palette = LocalAppTheme.current.palette
-    val light = palette.isLight
+    val photoColor = palette.primary
+    val videoColor = palette.secondary
+    val trashColor = palette.error
+    val otherColor = palette.tertiary
     val stats by produceState<MediaRepository.MediaStorageStats?>(initialValue = null) { value = loadStorageStats() }
     val current = stats
     val volumes = storageVolumes(current, internalFreeBytes, internalTotalBytes, sdCardFreeBytes, sdCardTotalBytes)
@@ -619,11 +666,9 @@ private fun StorageContent(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
                 .background(
-                    if (light) {
-                        Brush.verticalGradient(listOf(Color(0xFFF3ECF6), Color(0xFFFFFFFF)))
-                    } else {
-                        Brush.verticalGradient(listOf(Color(0xFF3B3240), Color(0xFF2A2A2E)))
-                    }
+                    Brush.verticalGradient(
+                        listOf(palette.surfaceContainerHigh, palette.surfaceContainerLow)
+                    )
                 )
                 .padding(horizontal = 22.dp, vertical = 22.dp)
         ) {
@@ -634,14 +679,14 @@ private fun StorageContent(
                 grow.animateTo(1f, androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             }
             val g = grow.value
-            Text(volume.label, color = palette.onBackground, fontSize = 18.sp)
+            Text(volume.label, color = palette.onSurface, fontSize = 18.sp)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("${(volume.used * 100f / total * g).toInt()}%", color = palette.onBackground, fontSize = 38.sp, fontWeight = FontWeight.Bold)
-                Text(" ${strings.usedWord}", color = palette.onBackground, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp))
+                Text("${(volume.used * 100f / total * g).toInt()}%", color = palette.onSurface, fontSize = 38.sp, fontWeight = FontWeight.Bold)
+                Text(" ${strings.usedWord}", color = palette.onSurface, fontSize = 17.sp, modifier = Modifier.padding(bottom = 7.dp))
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     "${formatStorageSize(volume.used)} / ${formatStorageSize(volume.totalBytes)}",
-                    color = palette.onBackground,
+                    color = palette.onSurface,
                     fontSize = 16.sp,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -652,9 +697,9 @@ private fun StorageContent(
                     .fillMaxWidth()
                     .height(18.dp)
                     .clip(CircleShape)
-                    .background(if (light) Color(0xFFD9D9DD) else Color(0xFF58585C))
+                    .background(palette.surfaceContainerHighest)
             ) {
-                listOf(volume.photos to OneUiPhotoColor, volume.videos to OneUiVideoColor, volume.trash to OneUiTrashColor, volume.other to OneUiOtherColor)
+                listOf(volume.photos to photoColor, volume.videos to videoColor, volume.trash to trashColor, volume.other to otherColor)
                     .filter { it.first > 0L }
                     .forEach { (bytes, color) ->
                         Box(
@@ -668,16 +713,16 @@ private fun StorageContent(
                 if (rest > 0f) Spacer(modifier = Modifier.weight(rest))
             }
             Spacer(modifier = Modifier.height(12.dp))
-            LegendRow(OneUiPhotoColor, strings.legendPhotos, volume.photos, onOpenLibrary)
-            LegendRow(OneUiVideoColor, strings.legendVideos, volume.videos, onOpenLibrary)
-            LegendRow(OneUiTrashColor, strings.recentlyDeleted, volume.trash, onOpenTrash)
-            LegendRow(OneUiOtherColor, strings.legendOther, volume.other, null)
+            LegendRow(photoColor, strings.legendPhotos, volume.photos, onOpenLibrary)
+            LegendRow(videoColor, strings.legendVideos, volume.videos, onOpenLibrary)
+            LegendRow(trashColor, strings.recentlyDeleted, volume.trash, onOpenTrash)
+            LegendRow(otherColor, strings.legendOther, volume.other, null)
             Spacer(modifier = Modifier.height(10.dp))
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(palette.onBackground.copy(alpha = 0.12f)))
+            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(palette.outlineVariant))
             Spacer(modifier = Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SplitStat(strings.storageAvailable, formatStorageSize(volume.free), Modifier.weight(1f))
-                Box(modifier = Modifier.width(1.dp).height(44.dp).background(palette.onBackground.copy(alpha = 0.15f)))
+                Box(modifier = Modifier.width(1.dp).height(44.dp).background(palette.outlineVariant))
                 SplitStat(strings.trash, formatStorageSize(volume.trash), Modifier.weight(1f))
             }
         }
@@ -686,7 +731,7 @@ private fun StorageContent(
     // "Vorschläge": explanatory text with a pill button underneath on the right.
     Text(
         strings.suggestions,
-        color = palette.onBackground,
+        color = palette.onSurface,
         fontSize = 21.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(start = 8.dp, top = 22.dp)
@@ -697,7 +742,7 @@ private fun StorageContent(
             button = strings.emptyTrashAction,
             onClick = onEmptyTrash
         )
-        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(1.dp).background(palette.onBackground.copy(alpha = 0.10f)))
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(1.dp).background(palette.outlineVariant))
     }
     Suggestion(
         text = if (current == null) strings.storageCalculating else strings.reviewMediaMessage(formatStorageSize(photos + videos)),
@@ -719,12 +764,12 @@ private fun LegendRow(color: Color, label: String, bytes: Long, onClick: (() -> 
     ) {
         Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(color))
         Spacer(modifier = Modifier.width(16.dp))
-        Text(label, color = palette.onBackground, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        Text(formatStorageSize(bytes), color = palette.onBackground.copy(alpha = 0.85f), fontSize = 16.sp)
+        Text(label, color = palette.onSurface, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Text(formatStorageSize(bytes), color = palette.onSurface.copy(alpha = 0.85f), fontSize = 16.sp)
         Icon(
             Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             null,
-            tint = palette.onBackground.copy(alpha = if (onClick != null) 0.7f else 0f),
+            tint = palette.onSurface.copy(alpha = if (onClick != null) 0.7f else 0f),
             modifier = Modifier.size(22.dp)
         )
     }
@@ -736,7 +781,7 @@ private fun SplitStat(label: String, value: String, modifier: Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, color = palette.textMuted, fontSize = 16.sp, maxLines = 1)
         Spacer(modifier = Modifier.height(6.dp))
-        Text(value, color = palette.onBackground, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(value, color = palette.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -745,18 +790,18 @@ private fun Suggestion(text: String, button: String, onClick: () -> Unit) {
     val palette = LocalAppTheme.current.palette
     val interaction = remember { MutableInteractionSource() }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Text(text, color = palette.onBackground, fontSize = 17.sp, lineHeight = 23.sp)
+        Text(text, color = palette.onSurface, fontSize = 17.sp, lineHeight = 23.sp)
         Spacer(modifier = Modifier.height(14.dp))
         Box(
             modifier = Modifier
                 .align(Alignment.End)
                 .pressScale(interaction, 0.96f)
                 .clip(CircleShape)
-                .background(palette.onBackground.copy(alpha = if (palette.isLight) 0.08f else 0.16f))
+                .background(palette.secondaryContainer)
                 .clickable(interactionSource = interaction, indication = ripple(), onClick = onClick)
                 .padding(horizontal = 22.dp, vertical = 12.dp)
         ) {
-            Text(button, color = palette.onBackground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(button, color = palette.onSecondaryContainer, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }

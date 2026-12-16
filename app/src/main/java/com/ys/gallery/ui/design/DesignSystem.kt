@@ -33,7 +33,6 @@ import com.ys.gallery.GalleryApplication
 import com.ys.gallery.PerformanceProfile
 import com.ys.gallery.ui.theme.LocalAppTheme
 import com.ys.gallery.ui.theme.isLight
-import com.ys.gallery.ui.theme.frost
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -116,9 +115,10 @@ data class GlassSpec(
 fun barGlass(): GlassSpec {
     val palette = LocalAppTheme.current.palette
     val light = palette.isLight
+    val base = palette.surfaceContainer
     return GlassSpec(
-        tint = palette.frost(Color(0xFF1E1E1E), if (light) 0.72f else 0.66f),
-        fallback = palette.frost(Color(0xFF1E1E1E), 0.97f),
+        tint = base.copy(alpha = if (light) 0.74f else 0.68f),
+        fallback = base.copy(alpha = 0.97f),
         blur = 30.dp,
         rim = GlassRim.Subtle
     )

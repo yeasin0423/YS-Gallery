@@ -637,7 +637,7 @@ private fun GalleryHeader(
                 OneUiSelectAll(checked = allSelected, onClick = onToggleSelectAll, modifier = Modifier.padding(start = 12.dp))
                 Text(
                     text = strings.cancel,
-                    color = palette.onBackground,
+                    color = palette.onSurface,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier

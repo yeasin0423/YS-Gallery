@@ -962,11 +962,11 @@ private fun DetailBottomBar(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ChromeIcon(favoriteIcon, strings.favorite, if (actions.isFavorite) Color(0xFFFF4D6D) else palette.onBackground, actions.onToggleFavorite, favoriteModifier)
-            ChromeIcon(Icons.Outlined.Edit, strings.edit, palette.onBackground, actions.onEdit, enabled = editEnabled)
-            ChromeIcon(Icons.Outlined.Info, strings.details, palette.onBackground, actions.onInfo)
-            ChromeIcon(Icons.Outlined.Share, strings.share, palette.onBackground, actions.onShare)
-            ChromeIcon(Icons.Outlined.Delete, strings.delete, palette.onBackground, actions.onDelete)
+            ChromeIcon(favoriteIcon, strings.favorite, if (actions.isFavorite) Color(0xFFFF4D6D) else palette.onSurface, actions.onToggleFavorite, favoriteModifier)
+            ChromeIcon(Icons.Outlined.Edit, strings.edit, palette.onSurface, actions.onEdit, enabled = editEnabled)
+            ChromeIcon(Icons.Outlined.Info, strings.details, palette.onSurface, actions.onInfo)
+            ChromeIcon(Icons.Outlined.Share, strings.share, palette.onSurface, actions.onShare)
+            ChromeIcon(Icons.Outlined.Delete, strings.delete, palette.onSurface, actions.onDelete)
         }
     }
 }
@@ -988,8 +988,8 @@ private fun DetailTrashBar(actions: DetailActions) {
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LabeledChromeAction(Icons.Outlined.Restore, strings.restore, palette.onBackground, actions.onRestore)
-        LabeledChromeAction(Icons.Outlined.Info, strings.details, palette.onBackground, actions.onInfo)
+        LabeledChromeAction(Icons.Outlined.Restore, strings.restore, palette.onSurface, actions.onRestore)
+        LabeledChromeAction(Icons.Outlined.Info, strings.details, palette.onSurface, actions.onInfo)
         LabeledChromeAction(Icons.Outlined.DeleteForever, strings.deletePermanently, Color(0xFFFF6961), actions.onDeletePermanently)
     }
 }
@@ -1014,8 +1014,8 @@ private fun DetailViewOnlyBar(actions: DetailActions) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ChromeIcon(Icons.Outlined.Info, strings.details, palette.onBackground, actions.onInfo)
-            ChromeIcon(Icons.Outlined.Share, strings.share, palette.onBackground, actions.onShare)
+            ChromeIcon(Icons.Outlined.Info, strings.details, palette.onSurface, actions.onInfo)
+            ChromeIcon(Icons.Outlined.Share, strings.share, palette.onSurface, actions.onShare)
         }
     }
 }
@@ -1062,10 +1062,10 @@ private fun OneUiChromeCircle(
             .size(56.dp)
             .clip(CircleShape)
             .background(palette.surface.copy(alpha = 0.94f))
-            .clickable(interactionSource = interaction, indication = ripple(color = palette.onBackground), onClick = onClick),
+            .clickable(interactionSource = interaction, indication = ripple(color = palette.onSurface), onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, description, tint = tint ?: palette.onBackground, modifier = Modifier.size(25.dp))
+        Icon(icon, description, tint = tint ?: palette.onSurface, modifier = Modifier.size(25.dp))
     }
 }
 

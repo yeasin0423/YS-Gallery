@@ -100,7 +100,7 @@ fun ThemedProgressBar(progress: Float, modifier: Modifier = Modifier) {
     LinearBar(
         fraction = animated,
         height = 8.dp,
-        track = palette.surfaceVariant,
+        track = palette.surfaceContainerHighest,
         fill = Brush.horizontalGradient(listOf(palette.accent, palette.accent)),
         modifier = modifier
     )
@@ -152,7 +152,7 @@ fun <T> ThemedSegmentedControl(
     val trackPadding = 4.dp
     val trackShape = CircleShape
     val thumbShape = CircleShape
-    val trackModifier = Modifier.clip(trackShape).background(palette.surfaceVariant)
+    val trackModifier = Modifier.clip(trackShape).background(palette.surfaceContainerHigh)
 
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
@@ -237,7 +237,7 @@ fun <T> ThemedSegmentedControl(
                     scaleY = thumbScale
                 }
                 .clip(thumbShape)
-                .background(if (palette.isLight) palette.surface else Color.White.copy(alpha = 0.16f))
+                .background(palette.secondaryContainer)
         )
 
         Row(
@@ -259,7 +259,7 @@ fun <T> ThemedSegmentedControl(
                 ) {
                     Text(
                         text = label(option),
-                        color = if (isSelected) palette.onBackground else palette.textMuted,
+                        color = if (isSelected) palette.onSecondaryContainer else palette.textMuted,
                         fontSize = 14.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1
@@ -318,7 +318,7 @@ fun ThemedListSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(theme.shapes.cardCornerRadius))
-                .background(if (inSheet) palette.surfaceVariant else palette.surface)
+                .background(if (inSheet) palette.surfaceContainerHigh else palette.surfaceContainerLow)
         ) {
             rows.forEachIndexed { index, row ->
                 if (index > 0) {
@@ -327,7 +327,7 @@ fun ThemedListSection(
                             .padding(start = if (row.icon != null) 64.dp else 22.dp)
                             .fillMaxWidth()
                             .height(1.dp)
-                            .background(palette.onBackground.copy(alpha = 0.07f))
+                            .background(palette.outlineVariant)
                     )
                 }
                 ListRowContent(row)
@@ -357,7 +357,7 @@ private fun ListRowContent(row: ListRow) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = row.title,
-                color = if (row.titleColor == Color.Unspecified) palette.onBackground else row.titleColor,
+                color = if (row.titleColor == Color.Unspecified) palette.onSurface else row.titleColor,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 1,
@@ -396,7 +396,7 @@ fun ThemedCard(
     val theme = LocalAppTheme.current
     val palette = theme.palette
     val shape = RoundedCornerShape(theme.shapes.cardCornerRadius)
-    val base = if (inSheet) palette.surfaceVariant else palette.surface
+    val base = if (inSheet) palette.surfaceContainerHigh else palette.surfaceContainerLow
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -424,12 +424,15 @@ fun ThemedButton(
     val palette = LocalAppTheme.current.palette
     val interaction = remember { MutableInteractionSource() }
 
-    val filled = style == DialogButtonStyle.Primary
-    val container = if (filled) palette.accent else palette.surfaceVariant
+    val container = when (style) {
+        DialogButtonStyle.Primary -> palette.accent
+        DialogButtonStyle.Destructive -> palette.errorContainer
+        else -> palette.surfaceContainerHigh
+    }
     val content = when (style) {
         DialogButtonStyle.Primary -> palette.onAccent
-        DialogButtonStyle.Destructive -> palette.destructive
-        else -> palette.onBackground
+        DialogButtonStyle.Destructive -> palette.onErrorContainer
+        else -> palette.onSurface
     }
     val shape = RoundedCornerShape(26.dp)
 
@@ -496,7 +499,7 @@ fun ThemedTextField(
         maxLines = maxLines,
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focusManager.clearFocus() }),
-        textStyle = TextStyle(color = palette.onBackground, fontSize = 17.sp),
+        textStyle = TextStyle(color = palette.onSurface, fontSize = 17.sp),
         cursorBrush = SolidColor(palette.accent),
         interactionSource = interaction,
         modifier = modifier
@@ -515,7 +518,7 @@ fun ThemedTextField(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(if (focused) 2.dp else 1.dp)
-                        .background(if (focused) palette.accent else palette.textMuted.copy(alpha = 0.5f))
+                        .background(if (focused) palette.accent else palette.outline)
                 )
             }
         }
@@ -534,7 +537,7 @@ fun ThemedRadioIndicator(selected: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(22.dp)
-            .border(2.dp, if (selected) palette.accent else palette.textMuted, CircleShape),
+            .border(2.dp, if (selected) palette.accent else palette.outline, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -563,7 +566,7 @@ fun ThemedIconButton(
 ) {
     val palette = LocalAppTheme.current.palette
     val interaction = remember { MutableInteractionSource() }
-    val resolvedTint = (if (tint == Color.Unspecified) palette.onBackground else tint)
+    val resolvedTint = (if (tint == Color.Unspecified) palette.onSurface else tint)
         .let { if (enabled) it else it.copy(alpha = 0.35f) }
 
     // Tap pulse: a quick squeeze and springy bounce on every click, so even a fast tap is clearly
@@ -631,7 +634,12 @@ fun ThemedTopBar(
                 .graphicsLayer { alpha = backgroundAlpha() }
                 .glass(
                     RectangleShape,
-                    GlassSpec(palette.background.copy(alpha = 0.72f), palette.background.copy(alpha = 0.97f), 30.dp, GlassRim.None),
+                    GlassSpec(
+                        palette.surfaceContainerLow.copy(alpha = 0.72f),
+                        palette.surfaceContainerLow.copy(alpha = 0.97f),
+                        30.dp,
+                        GlassRim.None
+                    ),
                     hazeState
                 )
         )
@@ -659,7 +667,7 @@ fun ThemedTopBar(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        color = palette.onBackground,
+                        color = palette.onSurface,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -733,7 +741,7 @@ fun ThemedEmptyState(
         Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = title,
-            color = palette.onBackground,
+            color = palette.onSurface,
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
@@ -767,16 +775,16 @@ fun ThemedToolItem(
     val palette = LocalAppTheme.current.palette
     val interaction = remember { MutableInteractionSource() }
     val tint = when {
-        !enabled -> palette.onBackground.copy(alpha = 0.35f)
-        selected -> palette.accent
-        else -> palette.onBackground
+        !enabled -> palette.onSurface.copy(alpha = 0.38f)
+        selected -> palette.onSecondaryContainer
+        else -> palette.onSurface
     }
 
     Column(
         modifier = modifier
             .pressScale(interaction, 0.9f)
             .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) palette.accent.copy(alpha = 0.14f) else Color.Transparent)
+            .background(if (selected) palette.secondaryContainer else Color.Transparent)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(color = palette.accent),

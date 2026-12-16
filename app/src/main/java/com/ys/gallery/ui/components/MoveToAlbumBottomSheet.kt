@@ -164,13 +164,13 @@ private fun MoveTargetRow(
             modifier = Modifier
                 .size(52.dp)
                 .clip(coverShape)
-                .background(if (highlighted) palette.accent else palette.surfaceVariant),
+                .background(if (highlighted) palette.primaryContainer else palette.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
             if (cover != null) {
                 AsyncImage(model = cover, contentDescription = title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Icon(icon, null, tint = if (highlighted) palette.onAccent else palette.textMuted, modifier = Modifier.size(26.dp))
+                Icon(icon, null, tint = if (highlighted) palette.onPrimaryContainer else palette.onSurfaceVariant, modifier = Modifier.size(26.dp))
             }
             if (isSdCard) {
                 Box(
@@ -190,7 +190,7 @@ private fun MoveTargetRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,

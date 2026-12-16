@@ -124,7 +124,7 @@ internal fun StorageVolumePager(
                 val selected = pagerState.currentPage == index
                 val width by animateDpAsState(if (selected) 18.dp else 7.dp, label = "storage_dot")
                 val color by animateColorAsState(
-                    if (selected) palette.onBackground else palette.onBackground.copy(alpha = 0.3f),
+                    if (selected) palette.onSurface else palette.onSurface.copy(alpha = 0.3f),
                     label = "storage_dot_color"
                 )
                 Box(

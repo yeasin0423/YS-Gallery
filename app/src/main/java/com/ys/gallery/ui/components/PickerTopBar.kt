@@ -51,7 +51,7 @@ fun PickerTopBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(palette.background)
+            .background(palette.surfaceContainerLow)
             .statusBarsPadding()
             .height(64.dp),
         contentAlignment = Alignment.Center
@@ -68,7 +68,7 @@ fun PickerTopBar(
         )
         Text(
             text = barTitle,
-            color = palette.onBackground,
+            color = palette.onSurface,
             fontSize = 21.sp,
             fontWeight = FontWeight.SemiBold
         )

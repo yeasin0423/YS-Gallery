@@ -36,7 +36,7 @@ import com.ys.gallery.ui.design.GlassRim
 import com.ys.gallery.ui.design.GlassSpec
 import com.ys.gallery.ui.design.glass
 import com.ys.gallery.ui.theme.LocalAppTheme
-import com.ys.gallery.ui.theme.isLight
+import com.ys.gallery.ui.theme.onAccent
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -70,7 +70,12 @@ fun SelectionTopBar(
                 .matchParentSize()
                 .glass(
                     RectangleShape,
-                    GlassSpec(palette.background.copy(alpha = 0.72f), palette.background.copy(alpha = 0.97f), 30.dp, GlassRim.None),
+                    GlassSpec(
+                        palette.surfaceContainerLow.copy(alpha = 0.72f),
+                        palette.surfaceContainerLow.copy(alpha = 0.97f),
+                        30.dp,
+                        GlassRim.None
+                    ),
                     hazeState
                 )
         )
@@ -85,7 +90,7 @@ fun SelectionTopBar(
             OneUiSelectAll(checked = allSelected, onClick = onToggleSelectAll)
             Text(
                 text = title,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -94,7 +99,7 @@ fun SelectionTopBar(
                     .weight(1f)
                     .padding(horizontal = 14.dp)
             )
-            SelectionTextAction(strings.cancel, palette.onBackground, onClose)
+            SelectionTextAction(strings.cancel, palette.onSurface, onClose)
         }
     }
 }
@@ -103,20 +108,19 @@ fun SelectionTopBar(
 @Composable
 fun OneUiCheckCircle(checked: Boolean, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 30.dp) {
     val palette = LocalAppTheme.current.palette
-    val ring = if (palette.isLight) Color(0xFF1A1A1A) else Color.White
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (checked) ring else Color.Transparent)
-            .then(if (!checked) Modifier.border(2.dp, ring, CircleShape) else Modifier),
+            .background(if (checked) palette.primary else Color.Transparent)
+            .then(if (!checked) Modifier.border(2.dp, palette.outline, CircleShape) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         if (checked) {
             androidx.compose.material3.Icon(
                 androidx.compose.material.icons.Icons.Rounded.Check,
                 null,
-                tint = if (palette.isLight) Color.White else Color.Black,
+                tint = palette.onAccent,
                 modifier = Modifier.size(size * 0.66f)
             )
         }

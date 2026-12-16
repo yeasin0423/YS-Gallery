@@ -323,11 +323,11 @@ fun CollageEditorScreen(
                     enabled = !saving,
                     modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp)
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, strings.back, tint = palette.onBackground)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, strings.back, tint = palette.onSurface)
                 }
                 Text(
                     text = strings.collage,
-                    color = palette.onBackground,
+                    color = palette.onSurface,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.align(Alignment.Center)
@@ -507,7 +507,7 @@ fun CollageEditorScreen(
 
             Text(
                 text = strings.collageChooseTemplate,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 22.dp, top = 4.dp, bottom = 10.dp)
@@ -766,7 +766,7 @@ private fun CollageControl(icon: ImageVector, label: String, onClick: () -> Unit
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = palette.onBackground,
+            tint = palette.onSurface,
             modifier = Modifier.size(26.dp)
         )
     }

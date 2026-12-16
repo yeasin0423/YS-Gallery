@@ -47,13 +47,13 @@ fun FilterChips(
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(if (selected) palette.surfaceVariant else palette.background)
+                    .background(if (selected) palette.secondaryContainer else palette.surfaceContainerHigh)
                     .clickable { onFilterSelected(filter) }
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = filter.displayLabel,
-                    color = if (selected) palette.onBackground else palette.textMuted,
+                    color = if (selected) palette.onSecondaryContainer else palette.onSurfaceVariant,
                     fontSize = 14.sp,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                 )

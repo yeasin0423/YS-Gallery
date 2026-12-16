@@ -1,7 +1,6 @@
 package com.ys.gallery.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -154,7 +153,7 @@ fun FastScroller(
                     .padding(end = 2.dp)
                     .size(width = if (dragging) 5.dp else 4.dp, height = thumbHeightDp)
                     .clip(CircleShape)
-                    .background(palette.onBackground.copy(alpha = if (dragging) 0.9f else 0.35f))
+                    .background(palette.onSurfaceVariant.copy(alpha = if (dragging) 0.9f else 0.45f))
             )
         }
 
@@ -175,15 +174,19 @@ fun FastScroller(
                         }
                         // The scroller strip is only 36.dp wide: let the pill take its own width to the left.
                         .wrapContentWidth(align = Alignment.End, unbounded = true)
-                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(20.dp))
+                        .shadow(
+                            elevation = 8.dp,
+                            shape = RoundedCornerShape(20.dp),
+                            ambientColor = palette.scrim.copy(alpha = 0.28f),
+                            spotColor = palette.scrim.copy(alpha = 0.28f)
+                        )
                         .clip(RoundedCornerShape(20.dp))
-                        .background(palette.surface)
-                        .border(1.dp, palette.cardBorder, RoundedCornerShape(20.dp))
+                        .background(palette.inverseSurface)
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     Text(
                         text = label,
-                        color = palette.onBackground,
+                        color = palette.inverseOnSurface,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,

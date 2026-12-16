@@ -209,15 +209,35 @@ fun ColorScheme.hasSameCoreRoles(other: ColorScheme): Boolean =
         onPrimary == other.onPrimary &&
         primaryContainer == other.primaryContainer &&
         onPrimaryContainer == other.onPrimaryContainer &&
+        inversePrimary == other.inversePrimary &&
         secondary == other.secondary &&
+        onSecondary == other.onSecondary &&
         secondaryContainer == other.secondaryContainer &&
+        onSecondaryContainer == other.onSecondaryContainer &&
         tertiary == other.tertiary &&
+        onTertiary == other.onTertiary &&
         tertiaryContainer == other.tertiaryContainer &&
+        onTertiaryContainer == other.onTertiaryContainer &&
         background == other.background &&
         onBackground == other.onBackground &&
         surface == other.surface &&
         onSurface == other.onSurface &&
-        surfaceContainerLow == other.surfaceContainerLow &&
-        surfaceContainerHigh == other.surfaceContainerHigh &&
+        surfaceVariant == other.surfaceVariant &&
+        onSurfaceVariant == other.onSurfaceVariant &&
+        surfaceTint == other.surfaceTint &&
+        inverseSurface == other.inverseSurface &&
+        inverseOnSurface == other.inverseOnSurface &&
+        error == other.error &&
+        onError == other.onError &&
+        errorContainer == other.errorContainer &&
+        onErrorContainer == other.onErrorContainer &&
         outline == other.outline &&
-        error == other.error
+        outlineVariant == other.outlineVariant &&
+        scrim == other.scrim &&
+        surfaceBright == other.surfaceBright &&
+        surfaceDim == other.surfaceDim &&
+        surfaceContainerLowest == other.surfaceContainerLowest &&
+        surfaceContainerLow == other.surfaceContainerLow &&
+        surfaceContainer == other.surfaceContainer &&
+        surfaceContainerHigh == other.surfaceContainerHigh &&
+        surfaceContainerHighest == other.surfaceContainerHighest

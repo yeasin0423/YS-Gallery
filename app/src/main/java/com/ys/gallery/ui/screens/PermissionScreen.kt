@@ -75,17 +75,17 @@ fun PermissionScreen(
                 modifier = Modifier
                     .size(88.dp)
                     .clip(CircleShape)
-                    .background(palette.accent.copy(alpha = 0.18f)),
+                    .background(palette.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.PhotoLibrary, null, tint = palette.accent, modifier = Modifier.size(42.dp))
+                Icon(Icons.Rounded.PhotoLibrary, null, tint = palette.onPrimaryContainer, modifier = Modifier.size(42.dp))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = strings.permissionTitle,
-                color = palette.onBackground,
+                color = palette.onSurface,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -108,7 +108,8 @@ fun PermissionScreen(
             ThemedCard {
                 PermissionSection(
                     icon = Icons.Rounded.PhotoLibrary,
-                    iconColor = palette.accent,
+                    iconContainer = palette.primaryContainer,
+                    iconContent = palette.onPrimaryContainer,
                     title = strings.permissionMediaTitle,
                     subtitle = if (mediaGranted) {
                         strings.allFilesGranted
@@ -135,11 +136,12 @@ fun PermissionScreen(
                             .padding(start = 78.dp, end = 44.dp, top = 16.dp, bottom = 16.dp)
                             .fillMaxWidth()
                             .height(1.dp)
-                            .background(palette.onBackground.copy(alpha = 0.08f))
+                            .background(palette.outlineVariant)
                     )
                     PermissionSection(
                         icon = Icons.Rounded.Folder,
-                        iconColor = Color(0xFF4CC34F),
+                        iconContainer = palette.secondaryContainer,
+                        iconContent = palette.onSecondaryContainer,
                         title = strings.allFilesAccess,
                         subtitle = if (hasAllFilesAccess) {
                             strings.allFilesGranted
@@ -193,7 +195,8 @@ fun PermissionScreen(
 @Composable
 private fun PermissionSection(
     icon: ImageVector,
-    iconColor: Color,
+    iconContainer: Color,
+    iconContent: Color,
     title: String,
     subtitle: String,
     granted: Boolean,
@@ -210,15 +213,15 @@ private fun PermissionSection(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(iconColor),
+                .background(iconContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = iconContent, modifier = Modifier.size(22.dp))
         }
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = palette.onBackground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(title, color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 if (granted) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(Icons.Rounded.CheckCircle, null, tint = palette.accent, modifier = Modifier.size(17.dp))

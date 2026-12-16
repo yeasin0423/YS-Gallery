@@ -72,8 +72,6 @@ import androidx.compose.ui.unit.sp
 import com.ys.gallery.ui.theme.AppColorPalette
 import com.ys.gallery.ui.theme.LocalAppTheme
 import com.ys.gallery.ui.theme.destructive
-import com.ys.gallery.ui.theme.frost
-import com.ys.gallery.ui.theme.isLight
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeChild
@@ -198,7 +196,7 @@ private fun OverlayScrim(
         label = "scrim_alpha"
     ) { if (it) 1f else 0f }
     val rootHaze = LocalRootHaze.current
-    val dim = Color.Black.copy(alpha = 0.45f)
+    val dim = theme.palette.scrim.copy(alpha = 0.45f)
     val useBlur = blur && glassEnabled()
     Box(
         modifier = Modifier
@@ -320,7 +318,7 @@ private fun DialogFrame(
                 if (title != null) {
                     Text(
                         text = title,
-                        color = palette.onBackground,
+                        color = palette.onSurface,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         lineHeight = 24.sp,
@@ -332,7 +330,7 @@ private fun DialogFrame(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = message,
-                        color = palette.onBackground.copy(alpha = 0.86f),
+                        color = palette.onSurfaceVariant,
                         fontSize = 15.sp,
                         lineHeight = 21.sp,
                         textAlign = textAlign,
@@ -359,7 +357,12 @@ private fun Modifier.dialogSurface(shape: Shape): Modifier {
     val rootHaze = LocalRootHaze.current
     return this.glass(
         shape,
-        GlassSpec(palette.frost(Color(0xFF282828), 0.80f), palette.frost(Color(0xFF282828), 1f), 44.dp, GlassRim.Subtle),
+        GlassSpec(
+            palette.surfaceContainerHigh.copy(alpha = 0.82f),
+            palette.surfaceContainerHigh.copy(alpha = 1f),
+            44.dp,
+            GlassRim.Subtle
+        ),
         rootHaze
     )
 }
@@ -367,7 +370,7 @@ private fun Modifier.dialogSurface(shape: Shape): Modifier {
 private fun dialogButtonTextColor(button: DialogButton, palette: AppColorPalette): Color = when (button.style) {
     DialogButtonStyle.Primary -> palette.accent
     DialogButtonStyle.Destructive -> palette.destructive
-    DialogButtonStyle.Default, DialogButtonStyle.Cancel -> palette.onBackground
+    DialogButtonStyle.Default, DialogButtonStyle.Cancel -> palette.onSurface
 }
 
 @Composable
@@ -383,7 +386,7 @@ private fun DialogButtons(buttons: List<DialogButton>) {
                     modifier = Modifier
                         .width(1.dp)
                         .height(18.dp)
-                        .background(palette.onBackground.copy(alpha = 0.16f))
+                        .background(palette.outlineVariant)
                 )
             }
             Box(
@@ -532,7 +535,12 @@ private fun Modifier.sheetSurface(shape: Shape): Modifier {
     val rootHaze = LocalRootHaze.current
     return this.glass(
         shape,
-        GlassSpec(palette.frost(Color(0xFF1C1C1C), 0.84f), palette.frost(Color(0xFF1C1C1C), 1f), 44.dp, GlassRim.Subtle),
+        GlassSpec(
+            palette.surfaceContainerLow.copy(alpha = 0.86f),
+            palette.surfaceContainerLow.copy(alpha = 1f),
+            44.dp,
+            GlassRim.Subtle
+        ),
         rootHaze
     )
 }
@@ -551,7 +559,7 @@ private fun SheetHeader(title: String?, onDismissRequest: () -> Unit) {
             modifier = Modifier
                 .size(width = 36.dp, height = 4.dp)
                 .clip(CircleShape)
-                .background(palette.onBackground.copy(alpha = 0.22f))
+                .background(palette.outlineVariant)
         )
     }
 
@@ -562,7 +570,7 @@ private fun SheetHeader(title: String?, onDismissRequest: () -> Unit) {
 
     Text(
         text = title,
-        color = palette.onBackground,
+        color = palette.onSurface,
         fontSize = 22.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 12.dp)
@@ -678,19 +686,24 @@ private fun Modifier.menuSurface(shape: Shape): Modifier {
     val palette = LocalAppTheme.current.palette
     // One UI popups are a solid grey card.
     return this
-        .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
+        .shadow(
+            16.dp,
+            shape,
+            ambientColor = palette.scrim.copy(alpha = 0.34f),
+            spotColor = palette.scrim.copy(alpha = 0.34f)
+        )
         .clip(shape)
-        .background(if (palette.isLight) Color.White else Color(0xFF3A3A3C))
+        .background(palette.surfaceContainer)
 }
 
 @Composable
 private fun MenuRow(entry: MenuEntry, anyChecked: Boolean, onClick: () -> Unit) {
     val palette = LocalAppTheme.current.palette
     val textColor = when {
-        !entry.enabled -> palette.onBackground.copy(alpha = 0.38f)
+        !entry.enabled -> palette.onSurface.copy(alpha = 0.38f)
         entry.destructive -> palette.destructive
         entry.checked -> palette.accent
-        else -> palette.onBackground
+        else -> palette.onSurface
     }
     Row(
         modifier = Modifier

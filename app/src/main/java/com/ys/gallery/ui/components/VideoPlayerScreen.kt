@@ -117,7 +117,7 @@ val LocalVideoSeekSeconds = compositionLocalOf { 10 }
 private val playbackSpeeds = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 // The player's canvas is always black (even in the light theme), so its chrome is always white:
-// palette.onBackground would turn the icons black on black in light mode.
+// palette.onSurface would turn the icons black on black in light mode.
 private val PlayerChrome = Color.White
 private val PlayerChromeMuted = Color.White.copy(alpha = 0.72f)
 

@@ -135,7 +135,7 @@ private fun OneUiMediaInfoContent(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(dateLine, color = palette.onBackground, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(dateLine, color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             if (onEdit != null) {
                 Text(
                     text = strings.edit,
@@ -157,7 +157,7 @@ private fun OneUiMediaInfoContent(
         Text(meta.storagePath.ifBlank { "Pictures/${meta.albumName}" }, color = palette.textMuted, fontSize = 15.sp)
 
         Spacer(modifier = Modifier.height(26.dp))
-        Text(strings.imageInfo, color = palette.onBackground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text(strings.imageInfo, color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         OneUiValueLine(
             listOfNotNull(
                 meta.fileSizeFormatted.ifBlank { null },
@@ -176,7 +176,7 @@ private fun OneUiMediaInfoContent(
         )
         if (meta.cameraDevice != null || capture.isNotEmpty()) {
             Spacer(modifier = Modifier.height(22.dp))
-            Text(meta.cameraDevice ?: strings.cameraModel, color = palette.onBackground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(meta.cameraDevice ?: strings.cameraModel, color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             OneUiValueLine(capture)
         }
 
@@ -184,7 +184,7 @@ private fun OneUiMediaInfoContent(
             Spacer(modifier = Modifier.height(22.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(strings.captureLocation, color = palette.onBackground, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text(strings.captureLocation, color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "${String.format(Locale.US, "%.5f", meta.latitude)}, ${String.format(Locale.US, "%.5f", meta.longitude)}",
                         color = palette.textMuted,
@@ -218,7 +218,7 @@ private fun OneUiValueLine(values: List<String>) {
                         .padding(horizontal = 12.dp)
                         .width(1.dp)
                         .height(16.dp)
-                        .background(palette.onBackground.copy(alpha = 0.2f))
+                        .background(palette.outlineVariant)
                 )
             }
             Text(value, color = palette.textMuted, fontSize = 15.sp, maxLines = 1)

@@ -49,7 +49,6 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.ys.gallery.ui.theme.LocalAppTheme
-import com.ys.gallery.ui.theme.isLight
 
 /**
  * Media grid tile. Thumbnails are downscaled hardware bitmaps sized by the graphics quality tier; the
@@ -57,9 +56,6 @@ import com.ys.gallery.ui.theme.isLight
  * favorite badges follow One UI: a large white ring top-left that fills white with a dark check, and
  * the tile lightens.
  */
-private val DarkPlaceholder = ColorPainter(Color(0xFF141414))
-private val LightPlaceholder = ColorPainter(Color(0xFFE4E4E4))
-
 /**
  * The grid tile's thumbnail request. Shared, so screens can load thumbnails into Coil's memory cache
  * ahead of time (e.g. before an album page animates in) under exactly the key the tiles look up.
@@ -99,7 +95,8 @@ fun MediaGridItem(
     val imageRequest = remember(item.id, item.dateModified, quality, context) { thumbnailRequest(context, item) }
 
     val theme = LocalAppTheme.current
-    val placeholder = if (theme.palette.isLight) LightPlaceholder else DarkPlaceholder
+    val placeholderColor = theme.palette.surfaceContainerHigh
+    val placeholder = remember(placeholderColor) { ColorPainter(placeholderColor) }
 
     // Remember where the tile sits so the fullscreen viewer can zoom out of it. The clicked tile
     // seeds the open animation; every composed tile is also registered under [zoomKey] so closing

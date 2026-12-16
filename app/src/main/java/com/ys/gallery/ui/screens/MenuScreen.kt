@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.ys.gallery.util.WallpaperAccents
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ys.gallery.PerformanceProfile
@@ -59,6 +58,7 @@ import com.ys.gallery.ui.theme.CUSTOM_PALETTE_ID
 import com.ys.gallery.ui.theme.DesignLanguage
 import com.ys.gallery.ui.theme.LocalAppTheme
 import com.ys.gallery.ui.theme.MATERIAL_YOU_ID
+import com.ys.gallery.ui.theme.materialYouPalette
 import com.ys.gallery.ui.theme.ThemeState
 import com.ys.gallery.ui.theme.isLight
 import dev.chrisbanes.haze.HazeState
@@ -230,13 +230,13 @@ internal fun PaletteRow(
         ) {
             presets.forEach { preset ->
                 val isSelected = preset.id == currentPaletteId
-                // Each swatch shows the preset's own tonal background with its primary colour inside.
+                // Each swatch previews the preset's own tonal background, primary and tertiary roles.
                 Box(
                     modifier = Modifier
                         .selectionPop(isSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
                         .size(44.dp)
                         .clip(swatchShape)
-                        .background(preset.surfaceContainerLowest)
+                        .background(preset.background)
                         .border(
                             width = if (isSelected) 2.5.dp else 1.dp,
                             color = if (isSelected) palette.accent else palette.outlineVariant,
@@ -253,9 +253,12 @@ internal fun PaletteRow(
                     )
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .align(Alignment.BottomEnd)
+                            .padding(5.dp)
+                            .size(12.dp)
                             .clip(CircleShape)
                             .background(preset.tertiary)
+                            .border(1.5.dp, preset.background, CircleShape)
                     )
                 }
             }
@@ -265,16 +268,23 @@ internal fun PaletteRow(
                     .selectionPop(isCustomSelected, fromScale = 0.72f, dampingRatio = 0.4f, stiffness = 600f)
                     .size(44.dp)
                     .clip(swatchShape)
-                    .background(if (isCustomSelected) ThemeState.accent else palette.surfaceContainerHigh)
+                    .background(if (isCustomSelected) palette.primaryContainer else palette.surfaceContainerHigh)
                     .border(
                         width = if (isCustomSelected) 2.5.dp else 1.dp,
-                        color = if (isCustomSelected) palette.onBackground else palette.outline,
+                        color = if (isCustomSelected) palette.accent else palette.outline,
                         shape = swatchShape
                     )
                     .clickable { onOpenCustomEditor() },
                 contentAlignment = Alignment.Center
             ) {
-                if (!isCustomSelected) {
+                if (isCustomSelected) {
+                    Icon(
+                        Icons.Rounded.Check,
+                        strings.customColor,
+                        tint = palette.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp)
+                    )
+                } else {
                     Icon(Icons.Rounded.Add, strings.customColor, tint = palette.textMuted, modifier = Modifier.size(20.dp))
                 }
             }
@@ -291,19 +301,18 @@ private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val palette = LocalAppTheme.current.palette
     val lightMode = palette.isLight
-    val previewColors = remember(lightMode, ThemeState.wallpaperRevision) {
-        WallpaperAccents.read(context, lightMode).ifEmpty {
-            listOf(
-                palette.scheme.primary,
-                palette.scheme.secondary,
-                palette.scheme.tertiary,
-                palette.scheme.surfaceVariant
-            )
-        }
+    val previewScheme = remember(lightMode, ThemeState.wallpaperRevision) {
+        materialYouPalette(context, lightMode).scheme
     }
+    val previewColors = listOf(
+        previewScheme.primary,
+        previewScheme.secondary,
+        previewScheme.tertiary,
+        previewScheme.surfaceVariant
+    )
     val shape = RoundedCornerShape(20.dp)
     val container = if (selected) palette.primaryContainer else palette.surfaceContainerHigh
-    val content = if (selected) palette.onPrimaryContainer else palette.onBackground
+    val content = if (selected) palette.onPrimaryContainer else palette.onSurface
     val supporting = if (selected) palette.onPrimaryContainer.copy(alpha = 0.76f) else palette.textMuted
     Row(
         modifier = Modifier
@@ -324,7 +333,7 @@ private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(palette.surfaceContainerLowest),
+                .background(previewScheme.surfaceContainerLowest),
             contentAlignment = Alignment.Center
         ) {
             Row(
@@ -359,7 +368,7 @@ private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
             Icon(
                 Icons.Rounded.Check,
                 contentDescription = strings.materialYou,
-                tint = palette.scheme.primary,
+                tint = content,
                 modifier = Modifier.size(20.dp)
             )
         }

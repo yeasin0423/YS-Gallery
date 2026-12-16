@@ -1483,7 +1483,7 @@ private fun AlbumDrawer(
                 Spacer(modifier = Modifier.height(5.dp))
                 Text(
                     text = album.name,
-                    color = if (isCurrent) palette.accent else palette.onBackground,
+                    color = if (isCurrent) palette.accent else palette.onSurface,
                     fontSize = 12.sp,
                     fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 1,
@@ -1562,7 +1562,7 @@ private fun AlbumSearchBar(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            textStyle = androidx.compose.ui.text.TextStyle(color = palette.onBackground, fontSize = 17.sp),
+            textStyle = androidx.compose.ui.text.TextStyle(color = palette.onSurface, fontSize = 17.sp),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(palette.accent),
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 imeAction = androidx.compose.ui.text.input.ImeAction.Search
@@ -1718,7 +1718,7 @@ private fun AlbumCover(album: AlbumItem, shape: Shape) {
 private fun AlbumsSectionTitle(text: String, count: Int, modifier: Modifier = Modifier) {
     val palette = LocalAppTheme.current.palette
     Row(modifier = modifier.padding(top = 8.dp), verticalAlignment = Alignment.Bottom) {
-        Text(text, color = palette.onBackground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = palette.onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.width(8.dp))
         Text("$count", color = palette.textMuted, fontSize = 15.sp)
     }
@@ -1746,7 +1746,7 @@ private fun Breadcrumbs(
             }
             Text(
                 text = name,
-                color = if (isCurrent) palette.onBackground else palette.textMuted,
+                color = if (isCurrent) palette.onSurface else palette.textMuted,
                 fontSize = 15.sp,
                 fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
                 modifier = Modifier
@@ -1808,7 +1808,7 @@ private fun ManageHiddenAlbumsSheet(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(album.name, color = palette.onBackground, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(album.name, color = palette.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(strings.items(album.count), color = palette.textMuted, fontSize = 13.sp)
                             }
                             ThemedIconButton(
@@ -1923,7 +1923,7 @@ private fun StorageOption(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = if (enabled) palette.onBackground else palette.textMuted,
+                color = if (enabled) palette.onSurface else palette.textMuted,
                 fontSize = 16.sp
             )
             Text(text = subtitle, color = palette.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
