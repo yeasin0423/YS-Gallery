@@ -3,7 +3,7 @@ import com.ys.gallery.ui.i18n.strings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +38,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -231,6 +234,7 @@ internal fun PaletteRow(
         ) {
             presets.forEach { preset ->
                 val isSelected = preset.id == currentPaletteId
+                val label = strings.paletteLabel(preset)
                 // Each swatch previews the preset's own tonal background, primary and tertiary roles.
                 Box(
                     modifier = Modifier
@@ -243,7 +247,12 @@ internal fun PaletteRow(
                             color = if (isSelected) palette.accent else palette.outlineVariant,
                             shape = swatchShape
                         )
-                        .clickable { onSelectPreset(preset) },
+                        .semantics { contentDescription = label }
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { onSelectPreset(preset) }
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
@@ -275,18 +284,23 @@ internal fun PaletteRow(
                         color = if (isCustomSelected) palette.accent else palette.outline,
                         shape = swatchShape
                     )
-                    .clickable { onOpenCustomEditor() },
+                    .semantics { contentDescription = strings.customColor }
+                    .selectable(
+                        selected = isCustomSelected,
+                        role = Role.RadioButton,
+                        onClick = onOpenCustomEditor
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 if (isCustomSelected) {
                     Icon(
                         Icons.Rounded.Check,
-                        strings.customColor,
+                        null,
                         tint = palette.onPrimaryContainer,
                         modifier = Modifier.size(20.dp)
                     )
                 } else {
-                    Icon(Icons.Rounded.Add, strings.customColor, tint = palette.textMuted, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Add, null, tint = palette.textMuted, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -302,8 +316,14 @@ private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
     val context = LocalContext.current
     val palette = LocalAppTheme.current.palette
     val lightMode = palette.isLight
-    val previewScheme = remember(lightMode, ThemeState.wallpaperRevision) {
-        materialYouPalette(context, lightMode).scheme
+    // Reuse the active animated scheme while Material You is selected; only query the platform
+    // for the preview when the user is currently on a preset or custom accent.
+    val previewScheme = if (palette.id == MATERIAL_YOU_ID) {
+        palette.scheme
+    } else {
+        remember(lightMode, ThemeState.wallpaperRevision) {
+            materialYouPalette(context, lightMode).scheme
+        }
     }
     val previewColors = listOf(
         previewScheme.primary,
@@ -325,7 +345,11 @@ private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
                 color = if (selected) palette.scheme.primary else Color.Transparent,
                 shape = shape
             )
-            .clickable(onClick = onClick)
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick
+            )
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -368,7 +392,7 @@ private fun MaterialYouSwatch(selected: Boolean, onClick: () -> Unit) {
         if (selected) {
             Icon(
                 Icons.Rounded.Check,
-                contentDescription = strings.materialYou,
+                null,
                 tint = content,
                 modifier = Modifier.size(20.dp)
             )

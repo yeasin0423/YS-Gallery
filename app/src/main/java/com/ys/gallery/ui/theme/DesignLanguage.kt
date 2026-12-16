@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.sp
 import com.ys.gallery.PerformanceProfile
 
 /**
- * The design language the app is built around. Prism Gallery only ships Samsung One UI; the enum is
+ * The design language the app is built around. YS-Gallery only ships Samsung One UI; the enum is
  * kept as a single value so the shared components can keep asking the theme which language is active.
  * The graphics quality tier (Low-Ultra) separately controls how much of the blur and animation budget
  * is actually spent on a given device.

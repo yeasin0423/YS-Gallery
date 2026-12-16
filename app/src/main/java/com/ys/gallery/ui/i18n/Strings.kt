@@ -344,7 +344,7 @@ interface AppStrings {
     fun customAccentMessage(lightMode: Boolean, designName: String): String
     val language: String
     fun qualityDescription(tier: PerformanceProfile): String
-    fun paletteLabel(palette: AppColorPalette, fromWallpaper: Boolean = false): String
+    fun paletteLabel(palette: AppColorPalette): String
 
     // Settings pages
     val legendPhotos: String
@@ -358,7 +358,6 @@ interface AppStrings {
     val accentColorHeader: String
     val materialYou: String
     val materialYouDescription: String
-    val fromWallpaper: String
     val accentFooterText: String
     val appNameLabel: String
     val colorPaletteLabel: String
@@ -742,7 +741,6 @@ object EnglishStrings : AppStrings {
     override val accentColorHeader = "Color Palette"
     override val materialYou = "Material You"
     override val materialYouDescription = "Colours follow your wallpaper automatically."
-    override val fromWallpaper = "From wallpaper"
     override val accentFooterText = "Material You uses your wallpaper's full tonal colours. Presets and custom colours generate a complete palette from their seed."
     override val appNameLabel = "Name"
     override val colorPaletteLabel = "Color Palette"
@@ -799,9 +797,8 @@ object EnglishStrings : AppStrings {
         PerformanceProfile.HIGH -> "Real glass with background blur, smooth animations, high image quality."
         PerformanceProfile.ULTRA -> "The full effect palette: glass, moving waves, the longest animations, the highest image quality and the largest caches."
     }
-    override fun paletteLabel(palette: AppColorPalette, fromWallpaper: Boolean) = when {
+    override fun paletteLabel(palette: AppColorPalette) = when {
         palette.id == MATERIAL_YOU_ID -> "Material You"
-        palette.id == CUSTOM_PALETTE_ID && fromWallpaper -> "Wallpaper accent"
         palette.id == CUSTOM_PALETTE_ID -> "Custom palette"
         else -> when (palette.id) {
             "oneui_blue" -> "Blue"

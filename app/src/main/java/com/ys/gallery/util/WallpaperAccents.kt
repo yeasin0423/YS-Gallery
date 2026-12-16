@@ -11,18 +11,17 @@ import androidx.compose.ui.graphics.luminance
 /**
  * The colours Android has extracted from the home-screen wallpaper.
  *
- * This reads the system's own palette, not the picture, so it needs no storage permission. Some
- * ROMs (and any device still on a live wallpaper that does not report colours) hand back nothing,
- * in which case the accent picker leaves the wallpaper row out entirely rather than showing an
- * empty one.
+ * This reads the system's own palette, not the picture, so it needs no storage permission. On
+ * Android 12+ Material You uses the platform's full dynamic colour scheme directly; these colours
+ * seed the fallback tonal scheme on Android 10-11, where dynamic colours are unavailable.
  */
 object WallpaperAccents {
 
     /** Up to a handful of colours from the wallpaper, with unusable ones dropped. */
     fun read(context: Context, light: Boolean): List<Color> =
         (extracted(context) + dynamic(context, light))
-            // A near-black or near-white wallpaper colour cannot carry an accent; the palette's own
-            // readability pass would only drag it back to the text colour anyway.
+            // A near-black or near-white colour makes a flat grey palette, so skip it when looking
+            // for a useful seed.
             .filter { it.luminance() in 0.04f..0.92f }
             .distinct()
             .take(5)

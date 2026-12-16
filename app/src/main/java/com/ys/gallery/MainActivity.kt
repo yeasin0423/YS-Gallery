@@ -572,6 +572,8 @@ private fun GalleryAppContent(
     var mediaGranted by remember { mutableStateOf(hasMediaPermission(context)) }
     // Once the prompt has been shown it stays until the user closes it, even after granting access.
     var permissionScreenVisible by remember { mutableStateOf(false) }
+    // The settings fallback appears only after a permission request has actually been denied.
+    var permissionRequested by remember { mutableStateOf(false) }
 
     // Permission Launcher for media storage access
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -645,9 +647,10 @@ private fun GalleryAppContent(
     if (permissionRequired || permissionScreenVisible) {
         PermissionScreen(
             onRequestPermission = {
+                permissionRequested = true
                 permissionLauncher.launch(getRequiredPermissions())
             },
-            missingMedia = !mediaGranted,
+            showOpenSettings = permissionRequested && !mediaGranted,
             onOpenSettings = {
                 context.startActivity(
                     Intent(

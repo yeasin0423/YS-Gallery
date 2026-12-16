@@ -141,14 +141,15 @@ There is no local JDK/Android SDK guarantee in every environment. Prefer CI as t
   the same flower-to-circle ratio as the legacy PNGs and the master artwork. Keep it near 40%; 60%
   looks zoomed in a launcher.
 - Appearance offers Automatic, Light and Dark. Automatic follows the phone's night mode; the palette
-  is swapped in place when the phone flips. A fresh install starts on one of the wallpaper's own
-  colours (`WallpaperAccents`, falling back to the One UI blue when the phone reports none), not on a
-  fixed blue.
+  is swapped in place when the phone flips. A fresh install starts on Material You: Android 12+ uses
+  the platform's full dynamic colour scheme, and Android 10-11 falls back to a seeded tonal scheme
+  from `WallpaperAccents` (or One UI blue when the phone reports no colours). Fixed presets and custom
+  accents generate full Material 3 tonal schemes from their seed; old stock/wallpaper accents migrate
+  to Material You unless explicitly chosen.
 - The settings hub shows only section titles. Counts, storage summaries and version numbers belong on
   the pushed pages, not in the list rows.
 - Legacy `amoled_gallery_*` SharedPreferences names are kept intentionally so existing settings survive.
-- Internal names `AmoledBlack` and `AmoledVideoPlayer` remain for historical reasons; renaming them is
-  optional churn.
+- `AmoledVideoPlayer` keeps its historical internal name; renaming it is optional churn.
 
 ## Editing conventions
 

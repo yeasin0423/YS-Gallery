@@ -47,7 +47,8 @@ import com.ys.gallery.ui.theme.LocalAppTheme
 fun PermissionScreen(
     onRequestPermission: () -> Unit,
     modifier: Modifier = Modifier,
-    missingMedia: Boolean = true,
+    /** Shown after a request was denied, as a fallback to the system app settings page. */
+    showOpenSettings: Boolean = false,
     onOpenSettings: () -> Unit = {},
     /** Android 11+ only: all-files access is optional and only asked for from an explicit tap. */
     canManageAllFiles: Boolean = false,
@@ -174,19 +175,21 @@ fun PermissionScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            if (showOpenSettings) {
+                Spacer(modifier = Modifier.height(4.dp))
 
-            // Fallback for a permanently denied permission, where the system dialog no longer appears.
-            Text(
-                text = strings.permissionOpenSettings,
-                color = palette.textMuted,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable { onOpenSettings() }
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-            )
+                // Fallback for a denied permission, where the system dialog may no longer appear.
+                Text(
+                    text = strings.permissionOpenSettings,
+                    color = palette.textMuted,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable { onOpenSettings() }
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                )
+            }
         }
     }
 }

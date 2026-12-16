@@ -207,7 +207,7 @@ private fun OverlayScrim(
                     Modifier.hazeChild(
                         rootHaze,
                         HazeStyle(
-                            backgroundColor = theme.palette.background,
+                            backgroundColor = theme.palette.surfaceContainer,
                             tint = HazeTint(dim),
                             blurRadius = 18.dp,
                             fallbackTint = HazeTint(dim)

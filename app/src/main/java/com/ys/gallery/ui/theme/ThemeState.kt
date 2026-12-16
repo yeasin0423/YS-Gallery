@@ -13,13 +13,7 @@ import androidx.compose.ui.graphics.toArgb
 private const val THEME_PREFS_NAME = "amoled_gallery_theme"
 private const val KEY_PALETTE_ID = "palette_id"
 private const val KEY_CUSTOM_BG = "custom_background"
-private const val KEY_CUSTOM_ON_BG = "custom_onBackground"
-private const val KEY_CUSTOM_TEXT_MUTED = "custom_textMuted"
-private const val KEY_CUSTOM_SURFACE = "custom_surface"
-private const val KEY_CUSTOM_SURFACE_VARIANT = "custom_surfaceVariant"
 private const val KEY_CUSTOM_ACCENT = "custom_accent"
-private const val KEY_CUSTOM_CARD_BORDER = "custom_cardBorder"
-private const val KEY_CUSTOM_OVERLAY_SCRIM = "custom_overlayScrim"
 private const val KEY_BRIGHTNESS_MODE = "brightness_mode"
 private const val KEY_PALETTE_CHOSEN = "palette_chosen"
 
@@ -43,28 +37,10 @@ val LocalAppTheme = compositionLocalOf {
 
 /**
  * Live-swappable app-wide color/shape state. Colours are exposed through [AppColorPalette], which
- * wraps a complete Material 3 [androidx.compose.material3.ColorScheme]; the plain top-level
- * properties in [Color.kt] stay as aliases so existing call sites recompose automatically.
+ * wraps a complete Material 3 [androidx.compose.material3.ColorScheme].
  */
 object ThemeState {
     private val defaultPalette = presetsFor(DesignLanguage.SAMSUNG_ONEUI).first()
-
-    var background by mutableStateOf(defaultPalette.background)
-        private set
-    var onBackground by mutableStateOf(defaultPalette.onBackground)
-        private set
-    var textMuted by mutableStateOf(defaultPalette.textMuted)
-        private set
-    var surface by mutableStateOf(defaultPalette.surface)
-        private set
-    var surfaceVariant by mutableStateOf(defaultPalette.surfaceVariant)
-        private set
-    var accent by mutableStateOf(defaultPalette.accent)
-        private set
-    var cardBorder by mutableStateOf(defaultPalette.cardBorder)
-        private set
-    var overlayScrim by mutableStateOf(defaultPalette.overlayScrim)
-        private set
 
     val designLanguage: DesignLanguage = DesignLanguage.SAMSUNG_ONEUI
     var palette by mutableStateOf(defaultPalette)
@@ -154,17 +130,13 @@ object ThemeState {
     /** The user picked Automatic, Light or Dark on the Appearance page. */
     fun setBrightnessMode(context: Context, mode: BrightnessMode) {
         brightnessMode = mode
-        context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putString(KEY_BRIGHTNESS_MODE, mode.name)
-            .apply()
         applyBrightness(context, preferredLight(context))
-        persistToPrefs(context, palette)
+        persistToPrefs(context, palette, chosen = false, brightness = mode)
     }
 
     /** The user picked the wallpaper-derived Material You palette. */
     fun selectMaterialYou(context: Context) {
         WallpaperAccentMemory.forget(context)
-        markChosen(context)
         val resolved = materialYouPalette(context, palette.isLight)
         apply(resolved, persist = true, context = context)
     }
@@ -172,22 +144,13 @@ object ThemeState {
     /** The user picked one of the fixed accent presets, so stop following the wallpaper. */
     fun selectPreset(context: Context, preset: AppColorPalette) {
         WallpaperAccentMemory.forget(context)
-        markChosen(context)
         apply(preset, persist = true, context = context)
     }
 
     /** The user picked a manual custom accent seed. */
     fun selectCustom(context: Context, accent: Color) {
         WallpaperAccentMemory.forget(context)
-        markChosen(context)
         apply(customPalette(accent, palette.isLight), persist = true, context = context)
-    }
-
-    /** Records that an accent/palette was picked on purpose, so an upgrade never migrates it. */
-    private fun markChosen(context: Context) {
-        context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_PALETTE_CHOSEN, true)
-            .apply()
     }
 
     /**
@@ -239,27 +202,29 @@ object ThemeState {
     fun apply(newPalette: AppColorPalette, persist: Boolean = true, context: Context? = null) {
         palette = newPalette
         shapes = shapeTokensFor(designLanguage)
-        val scheme = newPalette.scheme
-        background = scheme.background
-        onBackground = scheme.onBackground
-        textMuted = scheme.onSurfaceVariant
-        surface = scheme.surfaceContainerLow
-        surfaceVariant = scheme.surfaceContainerHigh
-        accent = scheme.primary
-        cardBorder = scheme.outlineVariant
-        overlayScrim = scheme.scrim
 
         if (persist && context != null) {
             persistToPrefs(context, newPalette)
         }
     }
 
-    private fun persistToPrefs(context: Context, palette: AppColorPalette) {
+    /**
+     * Writes the active palette (and optionally a new brightness mode) in one atomic preference
+     * edit. Palette choices also set [KEY_PALETTE_CHOSEN] so an upgrade never migrates them.
+     */
+    private fun persistToPrefs(
+        context: Context,
+        palette: AppColorPalette,
+        chosen: Boolean = true,
+        brightness: BrightnessMode? = null
+    ) {
         context.getSharedPreferences(THEME_PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
             putString(KEY_PALETTE_ID, palette.id)
             if (palette.id == CUSTOM_PALETTE_ID) {
                 putInt(KEY_CUSTOM_ACCENT, palette.seed.toArgb())
             }
+            if (chosen) putBoolean(KEY_PALETTE_CHOSEN, true)
+            if (brightness != null) putString(KEY_BRIGHTNESS_MODE, brightness.name)
         }.apply()
     }
 }

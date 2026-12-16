@@ -76,6 +76,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlinx.coroutines.delay
@@ -447,6 +448,7 @@ fun ThemedButton(
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(),
+                role = Role.Button,
                 enabled = enabled,
                 onClick = onClick
             )

@@ -142,7 +142,7 @@ fun Modifier.glass(
     var result = this.clip(shape)
     result = if (blur && state != null) {
         val style = HazeStyle(
-            backgroundColor = palette.background,
+            backgroundColor = palette.surfaceContainer,
             tint = HazeTint(spec.tint),
             blurRadius = spec.blur,
             noiseFactor = spec.noise,
