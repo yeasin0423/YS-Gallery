@@ -1,100 +1,109 @@
 <p align="center">
-  <img src="docs/assets/logo.png" alt="YS-Gallery logo" width="128">
+  <img src="docs/assets/logo.png" alt="YS-Gallery logo" width="144">
 </p>
 
 <h1 align="center">YS-Gallery</h1>
 
 <p align="center">
   <strong>A fast, private gallery and photo editor for Android.</strong><br>
-  Offline by design. One UI styling. No account, no ads, no tracking.
+  Offline by design · Samsung One UI styling · Material You colors<br>
+  No account. No ads. No tracking.
 </p>
 
 <p align="center">
-  <a href="https://github.com/yeasin0423/YS-Gallery/releases/latest"><img src="https://img.shields.io/github/v/release/yeasin0423/YS-Gallery?style=flat-square" alt="Latest release"></a>
-  <a href="https://github.com/yeasin0423/YS-Gallery/actions/workflows/build-release.yml"><img src="https://github.com/yeasin0423/YS-Gallery/actions/workflows/build-release.yml/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/yeasin0423/YS-Gallery/releases/latest"><img src="https://img.shields.io/github/v/release/yeasin0423/YS-Gallery?style=flat-square&label=release" alt="Latest release"></a>
+  <a href="https://github.com/yeasin0423/YS-Gallery/actions/workflows/build-release.yml"><img src="https://img.shields.io/github/actions/workflow/status/yeasin0423/YS-Gallery/build-release.yml?style=flat-square&label=build" alt="Build status"></a>
   <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 10+">
+  <img src="https://img.shields.io/badge/Kotlin-2.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.0">
+  <img src="https://img.shields.io/badge/Jetpack-Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
+  <img src="https://img.shields.io/badge/Material-You-6750A4?style=flat-square" alt="Material You">
+  <img src="https://img.shields.io/badge/ABI-arm64--v8a_%7C_armeabi--v7a-555555?style=flat-square" alt="ARM64 and ARM">
   <img src="https://img.shields.io/badge/No_internet_permission-2ea043?style=flat-square" alt="No internet permission">
-  <img src="https://img.shields.io/badge/Design-Samsung_One_UI-1428A0?style=flat-square" alt="Samsung One UI styling">
+  <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 license">
 </p>
 
 <p align="center">
-  <a href="https://github.com/yeasin0423/YS-Gallery/releases/latest"><img src="https://img.shields.io/badge/Download-Latest_release-2ea043?style=for-the-badge" alt="Download latest release"></a>
+  <a href="https://github.com/yeasin0423/YS-Gallery/releases/latest"><img src="https://img.shields.io/badge/⬇_Download-Latest_release-2ea043?style=for-the-badge" alt="Download latest release"></a>
+  &nbsp;
+  <a href="https://github.com/yeasin0423/YS-Gallery/issues"><img src="https://img.shields.io/badge/Report_an_issue-555555?style=for-the-badge" alt="Report an issue"></a>
 </p>
 
 ---
 
-YS-Gallery is a personal fork of Prism Gallery, rebuilt
-around a full photo editor and trimmed to one design language (Samsung One UI) and one language
-(English). It browses photos, videos and GIFs from internal storage and the SD card, and edits photos
-without ever leaving the device.
+YS-Gallery is a private, offline gallery and a full-featured photo editor for Android. It browses
+photos, videos and GIFs from internal storage and the SD card, edits photos entirely on-device, and
+never needs a network connection. It is a personal fork of Prism Gallery, rebuilt around one clean
+Samsung One UI experience, Material You theming and English only.
 
 The app ships **without the internet permission**, so nothing can be uploaded, logged or collected.
-Settings, thumbnails and edits stay in local storage.
+Settings, thumbnails and edits stay on your phone.
 
-## At a glance
-
-| Property | Support |
-| --- | --- |
-| Android | 10+ (API 29) |
-| Media | Photos, videos, GIFs (editing is photos only) |
-| Storage | Internal storage and SD card |
-| Editor | Crop, adjust, filters, blur, draw, text, frames |
-| Designs | Samsung One UI only |
-| Languages | English only |
-| Permissions | Photo/video access only; no network |
-| Artifact | Release APK built by CI |
-
-## Features
+## ✨ Highlights
 
 | | |
 | --- | --- |
-| **One UI look** | AMOLED-friendly dark and light palettes, grouped cards, floating frosted bars, compact titles and smooth page transitions. |
-| **Library** | Photos, videos and GIFs from internal storage and the SD card, with adjustable deep zoom that keeps huge photos and long screenshots readable. |
-| **Player** | Fullscreen video playback: landscape clips fill the screen edge to edge, the controls stay legible over any frame, and the player follows the phone's sensor even when system rotation lock is on. Software FFmpeg decoders cover H.264, HEVC, MPEG-2, VP8 and VP9 when the phone's hardware decoder cannot play a clip. |
-| **Albums** | Create, rename, hide and nest albums; move media or whole albums between storage volumes. |
-| **Collage** | Select two to nine photos and combine them into one image with a choice of templates, then save it straight to the gallery. |
-| **Keep or clear** | Favorites and a trash you can empty from Settings. |
-| **Help** | Short in-app answers for video playback, editor text, the blur tools, selecting photos, trash and files opened from other apps. |
-| **Storage overview** | Free and used space for internal storage and the SD card, with per-category breakdowns. |
-| **Open with** | Receives photos and videos from other apps. A camera hand-over opens the whole camera roll and swipes through it, with videos starting as a still and a Play button; any other app stays on the single file. Also appears in the system photo picker and handles the system screenshot **Edit** action: open the shot, save the edited copy and return it to the caller. |
-| **Older devices** | Adjustable graphics-quality tiers for low-memory or older phones. |
-| **Private by default** | No internet permission, no analytics, no crash reporting, no account. |
+| **🎨 One UI + Material You** | A Samsung One UI-inspired layout with full Material 3 color roles, frosted glass bars and smooth transitions. Material You follows your wallpaper live on Android 12+; fixed presets and custom accent colors generate a complete tonal palette. |
+| **🔒 Private by design** | No internet permission, no analytics, no crash reporting, no ads and no account. Everything works offline. |
+| **🖼️ Photos, videos & GIFs** | Browse internal storage and the SD card in a fast grid with pinch zoom, favorites, trash and adjustable graphics-quality tiers for older or low-memory phones. |
+| **🎬 Fullscreen video player** | Edge-to-edge landscape playback, controls that stay readable over any frame, and sensor-based auto-rotation even when system rotation lock is on. Software FFmpeg decoders handle clips the phone's hardware decoder cannot play. |
+| **✂️ Complete photo editor** | Crop, rotate, mirror, adjust, filters, frames, focus blur, manual blur, bokeh, drawing, mosaic and styled text — with undo/redo, before/after comparison and copy-first saving. |
+| **🗂️ Albums & organization** | Create, rename, hide and nest albums; move media between albums; move whole albums between internal storage and the SD card. |
+| **📱 System integration** | Receives photos and videos from other apps (“Open with”), appears in the system photo picker, expands camera hand-overs to the whole camera roll, and handles the system screenshot **Edit** action. |
+| **🔍 Deep zoom** | Inspect huge photos and very long scroll screenshots all the way down to the pixels. |
 
-## The editor
+## 📋 At a glance
 
-The editor opens from any photo; videos and GIFs are intentionally not editable. It works in
-six tabs:
+| | |
+| --- | --- |
+| **Platform** | Android 10+ (API 29) |
+| **Architectures** | `arm64-v8a` and `armeabi-v7a` |
+| **Media** | Photos, videos and GIFs |
+| **Storage** | Internal storage and SD card |
+| **Editor** | Photos only; videos and GIFs are intentionally not editable |
+| **Design** | Samsung One UI layout with Material You colors |
+| **Language** | English |
+| **Permissions** | Photo/video access only; no network access |
+| **License** | GPL-3.0 |
+| **Downloads** | Signed builds on the releases page |
+
+## 🖌️ The editor
+
+Open the editor from any photo. It has six focused tabs:
 
 | Tab | What it does |
 | --- | --- |
-| **Crop** | Free or fixed ratios, quarter-turn rotation either way, mirror horizontally or vertically. |
+| **Crop** | Free or fixed ratios, quarter-turn rotation in either direction, horizontal or vertical mirror. |
 | **Adjust** | Brightness, contrast, saturation, warmth, tint, black point, white point and highlights. |
-| **Filters** | 27 live presets, including retro film and tape looks; seventeen frames, from plain borders to film perforations, corner marks, coloured mats and printed captions; five bokeh light styles. Filters, Frames and Bokeh are separate sections of the tab. |
-| **Blur** | Two tools. **Focus area** keeps the subject sharp while the background softens with a feathered edge; drag the focus circle over the subject and set the focus and blur radii. **Manual blur** paints softening wherever you drag. |
-| **Draw** | Brush, eraser and mosaic, one width slider, stroke or circular patch shapes. Mosaic paints hard square blocks, not blur. |
-| **Text** | Multiple draggable, resizable and rotatable labels in twenty-four font styles, from elegant serif and editorial italics to marker and typewriter, plus outline, neon and shadow effects, typed in a floating writing bar that rides above the keyboard. |
+| **Filters** | 27 live presets, 17 frames — from plain borders to film perforations, corner marks, coloured mats and printed captions — and 5 bokeh light styles. |
+| **Blur** | **Focus area** keeps the subject sharp while softening the background with a feathered edge; **Manual blur** paints softening wherever you drag. |
+| **Draw** | Brush, eraser and mosaic with one width slider and stroke or circular patch shapes. Mosaic paints hard square blocks, not blur. |
+| **Text** | Multiple draggable, resizable and rotatable labels in 24 font styles, with outline, neon and shadow effects, typed in a floating writing bar above the keyboard. |
 
-Everything else the editor needs is there too: undo, redo and reset; a before/after button above the
-photo (tap for a draggable split, hold to peek at the original); pinch zoom and pan; a live ring for
-the brush, eraser, blur and mosaic size; and a confirmation when closing with unsaved edits. Edits are
-saved as a copy by default, with a confirmed overwrite of the original as the alternative.
+Everything else the editor needs is included: undo, redo and reset; a before/after button above the
+photo (tap for a draggable split, hold to peek at the original); pinch zoom and pan; a live brush,
+eraser, blur and mosaic size ring; and a confirmation when closing with unsaved edits. Edits save as a
+copy by default, with a confirmed overwrite of the original as the alternative.
 
 The live preview and the exported file run the same pipeline in the same order: mirror, rotate, crop,
-colour matrix, portrait blur, blur and mosaic patches, bokeh, ink, labels, then the frame. What you
-see is what gets saved.
+colour matrix, portrait blur, blur and mosaic patches, bokeh, ink, labels, then the frame. **What you
+see is what gets saved.**
 
-## Privacy
+## 🔐 Privacy
 
-YS-Gallery has no internet permission, so it cannot send anything anywhere. It only asks for access to
-your photos and videos. Albums, settings and edits are stored on the device.
+> **No internet permission.** YS-Gallery cannot send anything anywhere.
 
-## Download
+It only asks for access to your photos and videos. Albums, settings, thumbnails and edits are stored
+locally on the device.
 
-Signed builds are published on the [releases page](https://github.com/yeasin0423/YS-Gallery/releases).
+## ⬇️ Download
 
-## Build from source
+Signed builds are published on the
+[releases page](https://github.com/yeasin0423/YS-Gallery/releases). Install the latest APK on an
+Android 10+ ARM device (`arm64-v8a` or `armeabi-v7a`).
 
-Requirements: JDK 17 or newer and the Android SDK (compile SDK 34).
+## 🛠️ Build from source
+
+**Requirements:** JDK 17 or newer and Android SDK 34.
 
 ```sh
 ./gradlew assembleRelease
@@ -110,21 +119,28 @@ keyAlias=...
 keyPassword=...
 ```
 
-### Gradle in CI
+### CI builds
 
 There are two **manual** workflows (`workflow_dispatch`); a normal push does not start a build:
 
-- **Build release APK** – the normal build. It uses the Gradle wrapper (`./gradlew`), which downloads
-  Gradle 8.9 from `https://services.gradle.org/distributions/gradle-8.9-bin.zip` and verifies its
-  SHA-256 (`distributionSha256Sum` in `gradle/wrapper/gradle-wrapper.properties`).
-- **Build release APK (mirror)** – the fallback for when services.gradle.org is down. It downloads the
-  identical archive from this repository's `v2.7-b12` release, checks the same SHA-256 and runs that
+- **Build release APK** — the normal build. It uses the Gradle wrapper (`./gradlew`), which downloads
+  Gradle 8.9 and verifies its SHA-256.
+- **Build release APK (mirror)** — fallback for when `services.gradle.org` is unavailable. It downloads
+  the same archive from this repository's `v2.7-b12` release, checks the same SHA-256 and runs that
   `gradle` directly.
 
-Both upload the APK as an artifact. The Gradle archive is not stored in the repository; older
-builds that committed it in three parts were purged from the history so clones stay small.
+Both upload `app-release-unsigned.apk` as a workflow artifact. The APK is built for `arm64-v8a` and
+`armeabi-v7a` only.
 
-## Project layout
+## 🧱 Built with
+
+- **Kotlin** + **Jetpack Compose** + **Material 3**
+- **Coil 3** for image and video-frame loading
+- **Media3 / ExoPlayer** + **NextLib FFmpeg** for software video decoding
+- **Haze** for real backdrop blur behind glass bars and sheets
+- **Profile Installer** with a baseline profile for smooth scrolling
+
+## 🗂️ Project layout
 
 ```text
 app/src/main/java/com/ys/gallery/   app shell, gallery, editor, design system
@@ -137,13 +153,13 @@ gradle/wrapper/                      Gradle 8.9 wrapper
 
 Development rules for this fork live in [AGENTS.md](AGENTS.md).
 
-## Credits
+## 💛 Credits
 
 - [Prism Gallery](https://github.com/Soretake/PrismGallery) by Soretake — the upstream project this
   fork is based on.
 - Samsung One UI — the visual language the interface follows.
 
-## Disclaimer
+## ⚠️ Disclaimer
 
 YS-Gallery is an independent project and is not affiliated with, endorsed by or connected to Samsung.
 The One UI name is only used to describe the visual style the design is inspired by.
