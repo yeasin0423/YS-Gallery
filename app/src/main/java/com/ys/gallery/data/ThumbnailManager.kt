@@ -23,8 +23,9 @@ import kotlin.math.roundToInt
 
 /**
  * Permanent internal thumbnail cache service.
- * Eliminates MicroSD I/O bus latency by caching downsampled thumbnails (250x250 px, WebP, 75% quality)
- * permanently on internal high-speed UFS storage (context.cacheDir.resolve("thumbnails")).
+ * Eliminates MicroSD I/O bus latency by caching downsampled JPEG thumbnails sized to the active
+ * graphics quality tier (256-640 px) permanently on internal high-speed UFS storage
+ * (context.cacheDir.resolve("thumbnails")).
  *
  * Cache naming format: "${mediaItem.id}_${mediaItem.dateModified}.webp"
  * Includes a quiet background pre-indexer that step-by-step pre-caches missing thumbnails.
@@ -49,27 +50,26 @@ class ThumbnailManager private constructor(private val context: Context) {
 
     val thumbnailPx: Int
         get() = when (quality) {
-            PerformanceProfile.LOW -> 120
-            PerformanceProfile.MEDIUM -> 160
+            PerformanceProfile.LOW -> 256
+            PerformanceProfile.MEDIUM -> 384
             // HIGH/ULTRA target stronger devices, which can afford visibly sharper grid tiles -
             // especially once pinch-zoom shows fewer, larger columns (bigger tiles = more upscaling).
-            PerformanceProfile.HIGH -> 220
-            PerformanceProfile.ULTRA -> 320
+            PerformanceProfile.HIGH -> 512
+            PerformanceProfile.ULTRA -> 640
         }
 
     /**
-     * Video frames get a larger cache entry than photos. A grid tile is roughly 250-540 px wide
-     * depending on the column count, and a video frame decoded at [thumbnailPx] (160 px at MEDIUM)
-     * then upscaled to fill it looked visibly soft next to the full-screen player. Decoding the
-     * first frame at a size that already covers the tile keeps the grid crisp without touching the
-     * photo cache budget.
+     * Video frames get a larger cache entry than photos. A grid tile is roughly 200-520 px wide
+     * depending on the column count, and a video frame decoded smaller then upscaled to fill it
+     * looked visibly soft next to the full-screen player. Decoding the first frame at a size that
+     * already covers the tile keeps the grid crisp without touching the photo cache budget.
      */
     val videoThumbnailPx: Int
         get() = when (quality) {
-            PerformanceProfile.LOW -> 240
-            PerformanceProfile.MEDIUM -> 320
-            PerformanceProfile.HIGH -> 480
-            PerformanceProfile.ULTRA -> 640
+            PerformanceProfile.LOW -> 384
+            PerformanceProfile.MEDIUM -> 512
+            PerformanceProfile.HIGH -> 640
+            PerformanceProfile.ULTRA -> 768
         }
 
     /** Thumbnail target resolution for an item, which is larger for videos. */
@@ -77,10 +77,10 @@ class ThumbnailManager private constructor(private val context: Context) {
 
     private val jpegQuality: Int
         get() = when (quality) {
-            PerformanceProfile.LOW -> 60
-            PerformanceProfile.MEDIUM -> 70
-            PerformanceProfile.HIGH -> 80
-            PerformanceProfile.ULTRA -> 85
+            PerformanceProfile.LOW -> 72
+            PerformanceProfile.MEDIUM -> 82
+            PerformanceProfile.HIGH -> 88
+            PerformanceProfile.ULTRA -> 92
         }
 
     @Volatile
@@ -312,7 +312,7 @@ class ThumbnailManager private constructor(private val context: Context) {
     }
 
     /**
-     * Compresses bitmap to JPEG format at 75% quality using fast SIMD libjpeg-turbo.
+     * Compresses bitmap to JPEG format at the active tier's quality using fast SIMD libjpeg-turbo.
      */
     fun saveBitmapToCache(bitmap: Bitmap, targetFile: File): Boolean {
         return try {
