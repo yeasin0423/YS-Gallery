@@ -22,8 +22,8 @@ android {
         applicationId = "com.ys.gallery"
         minSdk = 29
         targetSdk = 34
-        versionCode = 173
-        versionName = "17.3"
+        versionCode = 174
+        versionName = "17.4"
         // True while this version is still in testing; set to false for the published release. The
         // About page shows it (and whether this is a debug build) next to the version.
         buildConfigField("boolean", "PRERELEASE", "false")
@@ -31,6 +31,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+        // Ship only phone/tablet ARM ABIs; drop x86/x86_64 emulator and legacy native libs.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
     }
 

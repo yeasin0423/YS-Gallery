@@ -24,8 +24,8 @@ import kotlin.math.roundToInt
 /**
  * Permanent internal thumbnail cache service.
  * Eliminates MicroSD I/O bus latency by caching downsampled JPEG thumbnails sized to the active
- * graphics quality tier (256-640 px) permanently on internal high-speed UFS storage
- * (context.cacheDir.resolve("thumbnails")).
+ * graphics quality tier (256-960 px, larger for videos and screenshots) permanently on internal
+ * high-speed UFS storage (context.cacheDir.resolve("thumbnails")).
  *
  * Cache naming format: "${mediaItem.id}_${mediaItem.dateModified}.webp"
  * Includes a quiet background pre-indexer that step-by-step pre-caches missing thumbnails.
@@ -72,8 +72,24 @@ class ThumbnailManager private constructor(private val context: Context) {
             PerformanceProfile.ULTRA -> 768
         }
 
-    /** Thumbnail target resolution for an item, which is larger for videos. */
-    fun thumbnailPxFor(isVideo: Boolean): Int = if (isVideo) videoThumbnailPx else thumbnailPx
+    /**
+     * Screenshot thumbnails are cached noticeably larger than camera photos so fine UI text stays
+     * legible in the grid even after square cropping and downscaling.
+     */
+    val screenshotThumbnailPx: Int
+        get() = when (quality) {
+            PerformanceProfile.LOW -> 384
+            PerformanceProfile.MEDIUM -> 576
+            PerformanceProfile.HIGH -> 768
+            PerformanceProfile.ULTRA -> 960
+        }
+
+    /** Thumbnail target resolution for an item, which is larger for videos and screenshots. */
+    fun thumbnailPxFor(isVideo: Boolean, isScreenshot: Boolean = false): Int = when {
+        isVideo -> videoThumbnailPx
+        isScreenshot -> screenshotThumbnailPx
+        else -> thumbnailPx
+    }
 
     private val jpegQuality: Int
         get() = when (quality) {
@@ -82,6 +98,17 @@ class ThumbnailManager private constructor(private val context: Context) {
             PerformanceProfile.HIGH -> 88
             PerformanceProfile.ULTRA -> 92
         }
+
+    private val screenshotJpegQuality: Int
+        get() = when (quality) {
+            PerformanceProfile.LOW -> 88
+            PerformanceProfile.MEDIUM -> 92
+            PerformanceProfile.HIGH -> 95
+            PerformanceProfile.ULTRA -> 96
+        }
+
+    fun jpegQualityFor(isScreenshot: Boolean = false): Int =
+        if (isScreenshot) screenshotJpegQuality else jpegQuality
 
     @Volatile
     private var isPreindexingPaused: Boolean = false
@@ -105,7 +132,7 @@ class ThumbnailManager private constructor(private val context: Context) {
      * Resolves the internal cache file location for a given [MediaItem].
      */
     fun getThumbnailFile(item: MediaItem): File {
-        return getThumbnailFile(item.id, item.dateModified, thumbnailPxFor(item.isVideo))
+        return getThumbnailFile(item.id, item.dateModified, thumbnailPxFor(item.isVideo, item.isScreenshot))
     }
 
     /**
@@ -131,7 +158,7 @@ class ThumbnailManager private constructor(private val context: Context) {
      * Returns true if a non-empty cache file already exists on internal storage.
      */
     fun isCached(item: MediaItem): Boolean {
-        return isCached(item.id, item.dateModified, thumbnailPxFor(item.isVideo))
+        return isCached(item.id, item.dateModified, thumbnailPxFor(item.isVideo, item.isScreenshot))
     }
 
     /**
@@ -151,7 +178,7 @@ class ThumbnailManager private constructor(private val context: Context) {
      * storage.
      */
     suspend fun getOrCreateThumbnailFile(item: MediaItem): File? = withContext(Dispatchers.IO) {
-        getOrCreateThumbnailFile(item.uri, item.isVideo, item.id, item.dateModified)
+        getOrCreateThumbnailFile(item.uri, item.isVideo, item.id, item.dateModified, item.isScreenshot)
     }
 
     /**
@@ -162,9 +189,10 @@ class ThumbnailManager private constructor(private val context: Context) {
         uri: Uri,
         isVideo: Boolean,
         id: Long,
-        dateModified: Long
+        dateModified: Long,
+        isScreenshot: Boolean = false
     ): File? = withContext(Dispatchers.IO) {
-        val px = thumbnailPxFor(isVideo)
+        val px = thumbnailPxFor(isVideo, isScreenshot)
         val targetFile = getThumbnailFile(id, dateModified, px)
         if (targetFile.exists() && targetFile.length() > 0L) {
             return@withContext targetFile
@@ -176,7 +204,7 @@ class ThumbnailManager private constructor(private val context: Context) {
             markThumbnailFailed(id, dateModified)
             return@withContext null
         }
-        if (saveBitmapToCache(bitmap, targetFile)) {
+        if (saveBitmapToCache(bitmap, targetFile, jpegQualityFor(isScreenshot))) {
             cleanupOutdatedThumbnails(id, targetFile.name)
             targetFile
         } else {
@@ -312,9 +340,13 @@ class ThumbnailManager private constructor(private val context: Context) {
     }
 
     /**
-     * Compresses bitmap to JPEG format at the active tier's quality using fast SIMD libjpeg-turbo.
+     * Compresses bitmap to JPEG format at the requested quality using fast SIMD libjpeg-turbo.
      */
-    fun saveBitmapToCache(bitmap: Bitmap, targetFile: File): Boolean {
+    fun saveBitmapToCache(
+        bitmap: Bitmap,
+        targetFile: File,
+        quality: Int = jpegQuality
+    ): Boolean {
         return try {
             val tempFile = File.createTempFile("thumb_tmp_", ".tmp", cacheDir)
             val compressBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
@@ -324,7 +356,7 @@ class ThumbnailManager private constructor(private val context: Context) {
             }
 
             FileOutputStream(tempFile).use { out ->
-                compressBitmap.compress(Bitmap.CompressFormat.JPEG, jpegQuality, out)
+                compressBitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
                 out.flush()
             }
 
@@ -347,11 +379,16 @@ class ThumbnailManager private constructor(private val context: Context) {
      * Asynchronously writes a decoded bitmap to internal UFS cache without blocking the caller.
      * Subsequent accesses will load the cached file directly at hardware speed.
      */
-    fun saveBitmapAsync(bitmap: Bitmap, targetFile: File, id: Long) {
+    fun saveBitmapAsync(
+        bitmap: Bitmap,
+        targetFile: File,
+        id: Long,
+        quality: Int = jpegQuality
+    ) {
         if (targetFile.exists() && targetFile.length() > 0L) return
         preindexScope.launch {
             if (!targetFile.exists() || targetFile.length() == 0L) {
-                if (saveBitmapToCache(bitmap, targetFile)) {
+                if (saveBitmapToCache(bitmap, targetFile, quality)) {
                     cleanupOutdatedThumbnails(id, targetFile.name)
                 }
             }
@@ -399,7 +436,7 @@ class ThumbnailManager private constructor(private val context: Context) {
                     if (!isActive) return@launch
                     delay(200)
                 }
-                val px = thumbnailPxFor(item.isVideo)
+                val px = thumbnailPxFor(item.isVideo, item.isScreenshot)
                 val base = "${item.id}_${item.dateModified}_$px"
                 if ("$base.jpg" in cachedNames || "$base.webp" in cachedNames) continue
                 getOrCreateThumbnailFile(item)

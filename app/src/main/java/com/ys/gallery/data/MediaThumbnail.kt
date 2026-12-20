@@ -23,7 +23,8 @@ data class MediaThumbnail(
     val uri: Uri,
     val isVideo: Boolean = false,
     val id: Long = 0L,
-    val dateModified: Long = 0L
+    val dateModified: Long = 0L,
+    val isScreenshot: Boolean = false
 )
 
 /**
@@ -36,9 +37,9 @@ class MediaThumbnailKeyer : Keyer<MediaThumbnail> {
         // after the user switches to ULTRA instead of being re-decoded at 640px.
         val tier = com.ys.gallery.GalleryApplication.performanceProfile.name
         return if (data.id != 0L) {
-            "thumb_${data.id}_${data.dateModified}_${data.isVideo}_$tier"
+            "thumb_${data.id}_${data.dateModified}_${data.isVideo}_${data.isScreenshot}_$tier"
         } else {
-            "thumb_${data.uri}_${data.isVideo}_$tier"
+            "thumb_${data.uri}_${data.isVideo}_${data.isScreenshot}_$tier"
         }
     }
 }
@@ -66,7 +67,7 @@ class MediaThumbnailFetcher(
         // devices) get HARDWARE bitmaps here; LOW/MEDIUM decode straight to cheap RGB_565.
         val quality = com.ys.gallery.GalleryApplication.performanceProfile
         val useHardwareBitmap = quality == PerformanceProfile.HIGH || quality == PerformanceProfile.ULTRA
-        val px = thumbnailManager.thumbnailPxFor(data.isVideo)
+        val px = thumbnailManager.thumbnailPxFor(data.isVideo, data.isScreenshot)
         val decodeOptions = BitmapFactory.Options().apply {
             inPreferredConfig = if (useHardwareBitmap) {
                 android.graphics.Bitmap.Config.HARDWARE
@@ -104,7 +105,12 @@ class MediaThumbnailFetcher(
         // Asynchronously cache on internal fast storage so all future scrolls read directly from disk
         if (data.id != 0L) {
             val targetFile = thumbnailManager.getThumbnailFile(data.id, data.dateModified, px)
-            thumbnailManager.saveBitmapAsync(bitmap, targetFile, data.id)
+            thumbnailManager.saveBitmapAsync(
+                bitmap,
+                targetFile,
+                data.id,
+                thumbnailManager.jpegQualityFor(data.isScreenshot)
+            )
         }
 
         ImageFetchResult(

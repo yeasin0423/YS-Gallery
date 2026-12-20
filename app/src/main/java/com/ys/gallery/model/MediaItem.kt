@@ -101,12 +101,29 @@ data class MediaItem(
                 bucketDisplayName.equals("Camera", ignoreCase = true)
         }
 
+    /**
+     * True for images captured as screenshots (Screenshots bucket/path or Screenshot_* file).
+     * Screenshot thumbnails are cached at a larger size and higher JPEG quality because small UI
+     * text shows compression softness much sooner than camera photos.
+     */
+    val isScreenshot: Boolean
+        get() {
+            if (isVideo) return false
+            val relative = relativePath.replace('\\', '/')
+            val absolute = dataPath.replace('\\', '/')
+            return bucketDisplayName.contains("screenshot", ignoreCase = true) ||
+                relative.contains("screenshot", ignoreCase = true) ||
+                absolute.contains("screenshot", ignoreCase = true) ||
+                displayName.contains("screenshot", ignoreCase = true)
+        }
+
     val thumbnail: MediaThumbnail
         get() = MediaThumbnail(
             uri = uri,
             isVideo = isVideo,
             id = id,
-            dateModified = dateModified
+            dateModified = dateModified,
+            isScreenshot = isScreenshot
         )
 
     /**

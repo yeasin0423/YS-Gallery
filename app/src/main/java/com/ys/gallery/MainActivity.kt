@@ -3,16 +3,17 @@ import com.ys.gallery.ui.i18n.strings
 
 import android.Manifest
 import android.app.Activity
-import android.content.BroadcastReceiver
+import android.app.WallpaperManager
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -145,33 +146,30 @@ class MainActivity : ComponentActivity() {
      */
     private val pickRequest = mutableStateOf<PickRequest?>(null)
 
-    private var wallpaperReceiverRegistered = false
+    private var wallpaperListenerRegistered = false
 
     /**
-     * Wallpaper changes arrive while the app is open; the accent follows them only when it is
-     * currently the wallpaper-derived one (manual presets/custom accents are left alone).
+     * Wallpaper colour changes arrive while the app is open; the accent follows them only when it
+     * is currently the wallpaper-derived one (manual presets/custom accents are left alone).
      */
-    private val wallpaperReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
+    private val wallpaperColorsListener = WallpaperManager.OnColorsChangedListener { _, _ ->
+        ThemeState.refreshWallpaperAccent(this@MainActivity)
+        // Some ROMs publish the new dynamic palette a beat after the colors callback.
+        lifecycleScope.launch {
+            delay(600)
             ThemeState.refreshWallpaperAccent(this@MainActivity)
-            // Some ROMs publish the new dynamic palette a beat after the broadcast.
-            lifecycleScope.launch {
-                delay(600)
-                ThemeState.refreshWallpaperAccent(this@MainActivity)
-            }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        if (!wallpaperReceiverRegistered) {
-            ContextCompat.registerReceiver(
-                this,
-                wallpaperReceiver,
-                IntentFilter(Intent.ACTION_WALLPAPER_CHANGED),
-                ContextCompat.RECEIVER_EXPORTED
-            )
-            wallpaperReceiverRegistered = true
+        if (!wallpaperListenerRegistered) {
+            runCatching {
+                WallpaperManager.getInstance(this)
+                    .addOnColorsChangedListener(wallpaperColorsListener, Handler(Looper.getMainLooper()))
+            }.onSuccess {
+                wallpaperListenerRegistered = true
+            }
         }
         // Also catch a wallpaper changed while the app was in the background.
         ThemeState.refreshWallpaperAccent(this)
@@ -221,9 +219,11 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
-        if (wallpaperReceiverRegistered) {
-            runCatching { unregisterReceiver(wallpaperReceiver) }
-            wallpaperReceiverRegistered = false
+        if (wallpaperListenerRegistered) {
+            runCatching {
+                WallpaperManager.getInstance(this).removeOnColorsChangedListener(wallpaperColorsListener)
+            }
+            wallpaperListenerRegistered = false
         }
         if (!isChangingConfigurations) {
             com.ys.gallery.util.LauncherIcon.apply(applicationContext)
